@@ -1,7 +1,7 @@
-# 🏛️ Repo Architect — Clean Code, Deep Modules & Dual-Axis Guardian (`repo-architect` v1.1.0)
+# 🏛️ Repo Architect — Clean Code, Deep Modules, Env Contract & Dual-Axis Guardian (`repo-architect` v1.2.0)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version: 1.1.0](https://img.shields.io/badge/Version-1.1.0-cyan.svg)](./package.json)
+[![Version: 1.2.0](https://img.shields.io/badge/Version-1.2.0-cyan.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
 [![Triad Ecosystem](https://img.shields.io/badge/Ecosystem-repo--architect_%2B_builder_%2B_visualizer-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
 
@@ -44,10 +44,10 @@ O `repo-architect` fecha o ciclo completo de engenharia de software assistida po
 
 ---
 
-## ⚖️ Validador CLI de Eixo Duplo (*Dual-Axis Audit* — `check_arch_rules.cjs`)
+## ⚖️ Validador CLI de Eixo Duplo (*Dual-Axis Audit* — `check_arch_rules.cjs` v1.2.0)
 
 O validador `check_arch_rules.cjs` **nunca mistura placares** — ele reporta dois eixos independentes:
-- **🏛️ EIXO 1 — Saúde Estrutural:** Violações de camada C3, Encapsulamento OOP, *Shallow Modules* (*Teste de Deleção*), *God Files* (> 300 linhas), componentes UI sem uso e FKs órfãs no DER.
+- **🏛️ EIXO 1 — Saúde Estrutural:** Violações de camada C3, Encapsulamento OOP, *Shallow Modules* (*Teste de Deleção*), *God Files* (> 300 linhas), componentes UI sem uso, FKs órfãs no DER e **Auditoria de Contrato de Variáveis de Ambiente (*Env Contract Audit*)** — detecta `process.env.*` espalhadas fora de `env.ts`/`config.ts` e variáveis usadas no código sem declaração em `.env.example`.
 - **🏷️ EIXO 2 — Aderência Semântica (`@arch` vs. Código Real):** Cobertura de tags `@arch:*`, *Role Drift* (tag contradizendo o código real), `@arch:external` ausente em adaptadores e tags `pending`/`modified` aguardando sincronização no `repo-visualizer`.
 
 ---
@@ -83,9 +83,10 @@ node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /caminho/do/se
 
 O validador verifica automaticamente:
 - Violações de camada (ex.: Tela importando Prisma/SQL direto).
-- Quebras de encapsulamento OOP (classes com excesso de atributos `public`).
+- Quebras de encapsulamento OOP (classes com excesso de atributos `public`) e *Shallow Modules*.
 - Arquivos monolíticos (*God Files* > 300 linhas).
 - Chaves estrangeiras órfãs no banco de dados sem `@relation` / `REFERENCES`.
+- **Contrato de Env (`v1.2.0`):** `process.env.*` duplicada fora de um módulo central (`env.ts`/`config.ts`) ou não documentada em `.env.example`.
 
 ---
 

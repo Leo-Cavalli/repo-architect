@@ -11,9 +11,10 @@ Esta skill aplica governança estrutural preventiva enquanto o Agente de IA proj
 
 ## 1. Os 5 Pilares Inegociáveis (Aplicar ao Escrever Código)
 
-### Pilar 1: "Check-Before-Create" (Anti-Duplicação)
+### Pilar 1: "Check-Before-Create" (Anti-Duplicação & Single Source of Truth)
 - **Antes de criar** um novo Componente UI, Função Utilitária ou Serviço, verifique o que já existe no repositório (consulte `.arch-visualizer/arch-data.json` se existir, ou liste `src/components`, `src/utils`, `src/domain`).
 - Se já existir componente ou função equivalente (ex.: `<Button />`, `<DataTable />`, `formatCurrency()`), **importe e reutilize** em vez de duplicar.
+- **Fonte Única de Variáveis de Ambiente (`Env`):** Centralize leituras de `process.env.*` em um módulo único validado (ex.: `src/lib/env.ts`) em vez de espalhar a mesma variável em múltiplos arquivos.
 
 ### Pilar 2: Lei da Direção de Dependências (Camadas Topológicas C3)
 Todo `import` deve fluir estritamente de cima para baixo entre as 5 camadas:
@@ -28,8 +29,9 @@ Todo `import` deve fluir estritamente de cima para baixo entre as 5 camadas:
 - **Deep Modules & Teste de Deleção (*Deletion Test*):** Prefira **Módulos Profundos** (interface pública pequena e limpa escondendo complexidade interna real). Antes de criar um wrapper ou camada intermediária, aplique o **Teste de Deleção**: *"Se eu deletar esta classe/camada e chamar o alvo diretamente, o código fica mais simples sem perder abstração?"* — se sim, **não crie um Módulo Raso (*Shallow Module*)**.
 - **Inversão de Dependência (DIP):** Todo serviço externo (pagamentos, e-mail, storage, IA) deve possuir uma `interface` (Tier 4) implementada por um `Adapter` (Tier 3).
 
-### Pilar 4: Padronização de Pastas, Anti-"God File" (SRP) & Filtro Triplo de ADRs
+### Pilar 4: Padronização de Pastas, Anti-"God File" (SRP), Contrato `.env.example` & Filtro Triplo de ADRs
 - Mantenha arquivos coesos (idealmente < 250 linhas). Nunca misture Tela (`Tier 1`), Componente UI Genérico (`Tier 2`) e Serviço de Domínio (`Tier 3`) no mesmo arquivo.
+- **Contrato `.env.example`:** Toda variável `process.env.*` lida pelo código deve estar declarada em `.env.example` (auditado automaticamente pelo CLI).
 - **Filtro Triplo de ADR (`doc/architecture/09_architecture_decisions.md`):** Só registre um ADR (Architecture Decision Record) no Capítulo 09 do arc42 se a decisão for simultaneamente: **(1) difícil de reverter**, **(2) surpreendente sem contexto** e **(3) envolver trade-offs reais**.
 
 ### Pilar 5: Integridade Relacional Explícita no Banco (DER)

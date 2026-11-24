@@ -364,6 +364,67 @@ function auditRepository(repoRoot) {
     }
   }
 
+  // ENV CONTRACT AUDIT (Single Source of Truth + Sync com .env.example)
+  const IGNORED_ENV_VARS = new Set(['NODE_ENV', 'PORT', 'PWD', 'HOME', 'CI', 'VERCEL', 'NEXT_RUNTIME']);
+  const envExamplePath = path.join(absRoot, '.env.example');
+  const declaredEnvVars = new Set();
+  const hasEnvExample = fs.existsSync(envExamplePath);
+  if (hasEnvExample) {
+    try {
+      const envRaw = fs.readFileSync(envExamplePath, 'utf8');
+      for (const line of envRaw.split(/\r?\n/)) {
+        const m = /^\s*([A-Z][A-Z0-9_]+)\s*=/.exec(line);
+        if (m) declaredEnvVars.add(m[1]);
+      }
+    } catch (e) {}
+  }
+
+  const envUsageMap = new Map(); // varName -> Array<{ file, line }>
+  for (const file of files) {
+    if (!['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'].includes(file.ext)) continue;
+    if (/(\.test\.|\.spec\.|\.config\.|^scripts\/)/.test(file.rel)) continue;
+    let content = '';
+    try { content = fs.readFileSync(file.full, 'utf8'); } catch (e) { continue; }
+
+    const envRegex = /\bprocess\.env\.([A-Z][A-Z0-9_]+)\b/g;
+    let em;
+    while ((em = envRegex.exec(content)) !== null) {
+      const varName = em[1];
+      if (IGNORED_ENV_VARS.has(varName)) continue;
+      const line = getLine(content, em.index);
+      const list = envUsageMap.get(varName) || [];
+      if (!list.some(item => item.file === file.rel)) {
+        list.push({ file: file.rel, line });
+      }
+      envUsageMap.set(varName, list);
+
+      if (hasEnvExample && !declaredEnvVars.has(varName)) {
+        structural.push({
+          axis: 'structural',
+          pillar: 'Pilar 4 (Contrato .env.example)',
+          severity: 'WARNING',
+          file: file.rel,
+          line,
+          message: `Variável 'process.env.${varName}' usada no código não está documentada em '.env.example'.`
+        });
+      }
+    }
+  }
+
+  for (const [varName, usages] of envUsageMap.entries()) {
+    const nonCentralUsages = usages.filter(u => !/(^|\/)(env|config)\.(ts|js|mjs|cjs)$/.test(u.file));
+    if (usages.length >= 2 && nonCentralUsages.length > 0) {
+      structural.push({
+        axis: 'structural',
+        pillar: 'Pilar 1 (Single Source of Truth — Env)',
+        severity: 'WARNING',
+        file: nonCentralUsages[0].file,
+        line: nonCentralUsages[0].line,
+        message: `'process.env.${varName}' está espalhada em ${usages.length} arquivos (${usages.map(u => u.file).join(', ')}). Centralize em um módulo único (ex.: src/lib/env.ts).`
+      });
+    }
+  }
+
   return {
     absRoot,
     totalFiles: files.length,
@@ -398,7 +459,7 @@ function main() {
   const target = process.argv[2] || process.cwd();
   const result = auditRepository(target);
 
-  console.log(`\n🏛️  [repo-architect v1.1.0] Auditoria de Eixo Duplo (Dual-Axis)`);
+  console.log(`\n🏛️  [repo-architect v1.2.0] Auditoria de Eixo Duplo (Dual-Axis)`);
   console.log(`📂 Repositório: ${result.absRoot} (${result.totalFiles} arquivos)\n`);
 
   printAxis('🏛️  EIXO 1 — SAÚDE ESTRUTURAL (Clean Architecture, Deep Modules & SOLID)', result.axes.structural);

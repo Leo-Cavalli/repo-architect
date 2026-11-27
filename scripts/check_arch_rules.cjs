@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Repo Architect — Dual-Axis Clean Code & Layered Architecture CLI Validator (v1.1.0)
+ * Repo Architect — Dual-Axis Clean Code, Layered Architecture & Fitness Functions CLI Validator (v1.3.0)
  * Evaluates repositories along TWO independent, non-blended axes (inspired by dual-axis review discipline):
  *
- * AXIS 1 — STRUCTURAL HEALTH (Clean Architecture, Deep Modules & SOLID):
+ * AXIS 1 — STRUCTURAL HEALTH (Clean Architecture, Deep Modules, SOLID & Project Fitness Functions):
  *   1. Anti-Duplication & Unused UI Components
  *   2. C3 Layer Dependency Direction (no direct DB/ORM queries inside Tier 1 UI Screens)
  *   3. OOP Encapsulation (Private-First) & Shallow Module / Deletion Test
- *   4. Anti-"God File" SRP Check (> 300 lines)
+ *   4. Anti-"God File" SRP Check (> 300 lines) & .env.example Contract
  *   5. Relational Database Integrity (*Id / *_id without @relation / REFERENCES)
+ *   6. Project Fitness Functions (optional `.arch-fitness.json` at repository root)
  *
  * AXIS 2 — SEMANTIC COMPLIANCE (@arch Tag Fidelity vs. Actual Code):
  *   1. @arch Coverage (exported classes/screens/tables missing @arch tags)
@@ -89,6 +90,106 @@ function extractBalancedBody(content, openBraceIdx) {
     }
   }
   return content.slice(openBraceIdx + 1, maxLen);
+}
+
+function globToRegex(glob) {
+  const escaped = glob
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*\//g, '__GLOBSTAR_SLASH__')
+    .replace(/\*\*/g, '__GLOBSTAR__')
+    .replace(/\*/g, '__STAR__')
+    .replace(/\?/g, '__QMARK__')
+    .replace(/__GLOBSTAR_SLASH__/g, '(?:.*/)?')
+    .replace(/__GLOBSTAR__/g, '.*')
+    .replace(/__STAR__/g, '[^/]*')
+    .replace(/__QMARK__/g, '[^/]');
+  return new RegExp(`^${escaped}$`);
+}
+
+function runProjectFitnessRules(absRoot, files, structural) {
+  const configPath = path.join(absRoot, '.arch-fitness.json');
+  if (!fs.existsSync(configPath)) return 0;
+
+  let config;
+  try {
+    config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  } catch (err) {
+    structural.push({
+      axis: 'structural',
+      pillar: 'Fitness Function (.arch-fitness.json)',
+      severity: 'ERROR',
+      file: '.arch-fitness.json',
+      line: 1,
+      message: `JSON inválido em .arch-fitness.json: ${err.message}`
+    });
+    return 0;
+  }
+
+  const rules = Array.isArray(config && config.rules) ? config.rules : [];
+  for (const rule of rules) {
+    if (!rule || !rule.id) continue;
+    const severity = ['ERROR', 'WARNING', 'INFO'].includes(String(rule.severity || '').toUpperCase())
+      ? String(rule.severity).toUpperCase()
+      : 'ERROR';
+    const includes = Array.isArray(rule.include) && rule.include.length > 0
+      ? rule.include.map(globToRegex)
+      : null;
+    const excludes = Array.isArray(rule.exclude) ? rule.exclude.map(globToRegex) : [];
+
+    let forbiddenRegex = null;
+    let requiredRegex = null;
+    try {
+      if (rule.forbiddenPattern) forbiddenRegex = new RegExp(rule.forbiddenPattern, rule.flags || 'g');
+      if (rule.requiredPattern) requiredRegex = new RegExp(rule.requiredPattern, rule.flags || 'm');
+    } catch (err) {
+      structural.push({
+        axis: 'structural',
+        pillar: `Fitness Function (${rule.id})`,
+        severity: 'ERROR',
+        file: '.arch-fitness.json',
+        line: 1,
+        message: `Regex inválida na regra '${rule.id}': ${err.message}`
+      });
+      continue;
+    }
+
+    for (const file of files) {
+      if (includes && !includes.some(rx => rx.test(file.rel))) continue;
+      if (excludes.some(rx => rx.test(file.rel))) continue;
+
+      let content = '';
+      try { content = fs.readFileSync(file.full, 'utf8'); } catch (e) { continue; }
+
+      if (forbiddenRegex) {
+        forbiddenRegex.lastIndex = 0;
+        let m;
+        while ((m = forbiddenRegex.exec(content)) !== null) {
+          structural.push({
+            axis: 'structural',
+            pillar: `Fitness Function (${rule.id})`,
+            severity,
+            file: file.rel,
+            line: getLine(content, m.index),
+            message: rule.message || `Padrão proibido encontrado: '${m[0]}'.`
+          });
+          if (!forbiddenRegex.global) break;
+        }
+      }
+
+      if (requiredRegex && !requiredRegex.test(content)) {
+        structural.push({
+          axis: 'structural',
+          pillar: `Fitness Function (${rule.id})`,
+          severity,
+          file: file.rel,
+          line: 1,
+          message: rule.message || `Padrão obrigatório ausente (${rule.id}).`
+        });
+      }
+    }
+  }
+
+  return rules.length;
 }
 
 function auditRepository(repoRoot) {
@@ -425,9 +526,13 @@ function auditRepository(repoRoot) {
     }
   }
 
+  // PROJECT FITNESS FUNCTIONS (.arch-fitness.json)
+  const fitnessRuleCount = runProjectFitnessRules(absRoot, files, structural);
+
   return {
     absRoot,
     totalFiles: files.length,
+    fitnessRuleCount,
     axes: {
       structural,
       semantic
@@ -459,8 +564,12 @@ function main() {
   const target = process.argv[2] || process.cwd();
   const result = auditRepository(target);
 
-  console.log(`\n🏛️  [repo-architect v1.2.0] Auditoria de Eixo Duplo (Dual-Axis)`);
-  console.log(`📂 Repositório: ${result.absRoot} (${result.totalFiles} arquivos)\n`);
+  console.log(`\n🏛️  [repo-architect v1.3.0] Auditoria de Eixo Duplo (Dual-Axis)`);
+  console.log(`📂 Repositório: ${result.absRoot} (${result.totalFiles} arquivos)`);
+  if (result.fitnessRuleCount > 0) {
+    console.log(`🛡️  Fitness Functions: ${result.fitnessRuleCount} regra(s) ativa(s) de .arch-fitness.json`);
+  }
+  console.log('');
 
   printAxis('🏛️  EIXO 1 — SAÚDE ESTRUTURAL (Clean Architecture, Deep Modules & SOLID)', result.axes.structural);
   printAxis('🏷️  EIXO 2 — ADERÊNCIA SEMÂNTICA (@arch vs. Código Real)', result.axes.semantic);

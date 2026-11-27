@@ -11,9 +11,11 @@ Esta skill aplica governança estrutural preventiva enquanto o Agente de IA proj
 
 ## 1. Os 5 Pilares Inegociáveis (Aplicar ao Escrever Código)
 
-### Pilar 1: "Check-Before-Create" (Anti-Duplicação & Single Source of Truth)
+### Pilar 1: "Check-Before-Create", Single Source of Truth (SSOT) & Amarras de Tipo
 - **Antes de criar** um novo Componente UI, Função Utilitária ou Serviço, verifique o que já existe no repositório (consulte `.arch-visualizer/arch-data.json` se existir, ou liste `src/components`, `src/utils`, `src/domain`).
 - Se já existir componente ou função equivalente (ex.: `<Button />`, `<DataTable />`, `formatCurrency()`), **importe e reutilize** em vez de duplicar.
+- **Fonte Única da Verdade (SSOT) no Domínio:** Nunca recalcule agregações críticas de negócio (saldos consolidados, conversões de moeda, regras fiscais ou de faturamento) inline em Telas (`Tier 1`). Centralize em uma função/serviço único de domínio (`Tier 3`) para que todas as telas herdem a mesma regra automaticamente.
+- **Amarras de Tipo (*Make Illegal States Unrepresentable*):** Nunca use valores *default* silenciosos em parâmetros críticos de domínio (ex.: `currency = 'BRL'`, `timezone = 'UTC'`, `tenantId = 'default'`). Torne parâmetros transversais **obrigatórios** para que o compilador aponte todas as telas impactadas quando uma regra mudar.
 - **Fonte Única de Variáveis de Ambiente (`Env`):** Centralize leituras de `process.env.*` em um módulo único validado (ex.: `src/lib/env.ts`) em vez de espalhar a mesma variável em múltiplos arquivos.
 
 ### Pilar 2: Lei da Direção de Dependências (Camadas Topológicas C3)
@@ -39,14 +41,33 @@ Todo `import` deve fluir estritamente de cima para baixo entre as 5 camadas:
 
 ---
 
-## 2. Validador CLI de Eixo Duplo (`check_arch_rules.cjs`)
+## 2. Validador CLI de Eixo Duplo & *Fitness Functions* (`check_arch_rules.cjs`)
 
-Após criar ou refatorar arquivos, valide **separadamente** o **Eixo 1 (Saúde Estrutural)** e o **Eixo 2 (Aderência Semântica `@arch`)** executando:
+Após criar ou refatorar arquivos, valide **separadamente** o **Eixo 1 (Saúde Estrutural + Fitness Functions)** e o **Eixo 2 (Aderência Semântica `@arch`)** executando:
 
 ```bash
 # Substitua pelo diretório onde a skill está instalada (~/.gemini/skills/ ou ~/.agents/skills/)
 node "<diretorio-da-skill>/repo-architect/scripts/check_arch_rules.cjs" /caminho/do/repositorio
 ```
+
+### Travas Customizadas por Projeto (`.arch-fitness.json` — Opcional)
+Ao iniciar um projeto com regras transversais críticas (ex.: multi-moeda, multi-tenant, fuso horário, segurança), crie um arquivo **`.arch-fitness.json`** na raiz do projeto. O `check_arch_rules.cjs` o lê automaticamente no Eixo 1:
+
+```json
+{
+  "rules": [
+    {
+      "id": "no-hardcoded-currency-ui",
+      "severity": "ERROR",
+      "include": ["src/app/**/*.tsx", "src/components/**/*.tsx"],
+      "exclude": ["**/__tests__/**"],
+      "forbiddenPattern": "formatCents\\([^,\\n]+,\\s*'(BRL|USD|CNY|EUR|TWD)'\\s*\\)",
+      "message": "Proibido fixar moeda literal na UI. Passe a moeda dinâmica ou reportingCurrency."
+    }
+  ]
+}
+```
+*(Cada regra aceita `forbiddenPattern` e/ou `requiredPattern`, `include`, `exclude`, `severity` e `message`.)*
 
 ---
 

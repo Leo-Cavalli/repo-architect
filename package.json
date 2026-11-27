@@ -1,7 +1,7 @@
 {
   "name": "repo-architect-skill",
-  "version": "1.2.0",
-  "description": "Clean Architecture, Deep Modules (Ousterhout), SOLID Encapsulation, Env Contract Audit & Dual-Axis Audit Guardian Skill for AI Agents. Works with repo-builder and repo-visualizer.",
+  "version": "1.3.0",
+  "description": "Clean Architecture, Deep Modules (Ousterhout), SOLID Encapsulation, Type-Driven Guardrails, Project Fitness Functions (.arch-fitness.json), Env Contract Audit & Dual-Axis Audit Guardian Skill for AI Agents.",
   "license": "MIT",
   "bin": {
     "repo-architect-check": "./scripts/check_arch_rules.cjs"

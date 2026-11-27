@@ -1,7 +1,7 @@
-# 🏛️ Repo Architect — Clean Code, Deep Modules, Env Contract & Dual-Axis Guardian (`repo-architect` v1.2.0)
+# 🏛️ Repo Architect — Clean Code, Deep Modules, Fitness Functions & Dual-Axis Guardian (`repo-architect` v1.3.0)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version: 1.2.0](https://img.shields.io/badge/Version-1.2.0-cyan.svg)](./package.json)
+[![Version: 1.3.0](https://img.shields.io/badge/Version-1.3.0-cyan.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
 [![Triad Ecosystem](https://img.shields.io/badge/Ecosystem-repo--architect_%2B_builder_%2B_visualizer-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
 
@@ -44,11 +44,29 @@ O `repo-architect` fecha o ciclo completo de engenharia de software assistida po
 
 ---
 
-## ⚖️ Validador CLI de Eixo Duplo (*Dual-Axis Audit* — `check_arch_rules.cjs` v1.2.0)
+## ⚖️ Validador CLI de Eixo Duplo & *Fitness Functions* (*Dual-Axis Audit* — `check_arch_rules.cjs` v1.3.0)
 
 O validador `check_arch_rules.cjs` **nunca mistura placares** — ele reporta dois eixos independentes:
-- **🏛️ EIXO 1 — Saúde Estrutural:** Violações de camada C3, Encapsulamento OOP, *Shallow Modules* (*Teste de Deleção*), *God Files* (> 300 linhas), componentes UI sem uso, FKs órfãs no DER e **Auditoria de Contrato de Variáveis de Ambiente (*Env Contract Audit*)** — detecta `process.env.*` espalhadas fora de `env.ts`/`config.ts` e variáveis usadas no código sem declaração em `.env.example`.
+- **🏛️ EIXO 1 — Saúde Estrutural:** Violações de camada C3, Encapsulamento OOP, *Shallow Modules* (*Teste de Deleção*), *God Files* (> 300 linhas), componentes UI sem uso, FKs órfãs no DER, **Auditoria de Contrato de Env** e ***Fitness Functions* customizadas por projeto (`.arch-fitness.json`)**.
 - **🏷️ EIXO 2 — Aderência Semântica (`@arch` vs. Código Real):** Cobertura de tags `@arch:*`, *Role Drift* (tag contradizendo o código real), `@arch:external` ausente em adaptadores e tags `pending`/`modified` aguardando sincronização no `repo-visualizer`.
+
+### 🛡️ Travas Customizadas por Projeto (`.arch-fitness.json` — `v1.3.0`)
+Crie opcionalmente um arquivo `.arch-fitness.json` na raiz de qualquer projeto para aplicar invariantes específicas do seu domínio (ex.: proibir moeda literal em UI, proibir queries sem `tenantId`, exigir UTC em datas) diretamente no Eixo 1:
+
+```json
+{
+  "rules": [
+    {
+      "id": "no-hardcoded-currency-ui",
+      "severity": "ERROR",
+      "include": ["src/app/**/*.tsx", "src/components/**/*.tsx"],
+      "exclude": ["**/__tests__/**"],
+      "forbiddenPattern": "formatCents\\([^,\\n]+,\\s*'(BRL|USD|CNY|EUR|TWD)'\\s*\\)",
+      "message": "Proibido fixar moeda literal na UI. Passe a moeda dinâmica ou reportingCurrency."
+    }
+  ]
+}
+```
 
 ---
 

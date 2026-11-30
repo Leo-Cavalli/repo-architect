@@ -1,0 +1,68 @@
+# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Auditoria de Eixo Duplo (`repo-architect` v1.3.1)
+
+> [🇺🇸 Read in English](./README.md) | 🇧🇷 **Português (BR)**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Version: 1.3.1](https://img.shields.io/badge/Version-1.3.1-cyan.svg)](./package.json)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
+[![4-Skill Ecosystem](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
+
+**Impeça que a IA degrade a arquitetura do seu projeto ao longo do tempo.**  
+O `repo-architect` é uma **Skill Open Source sem dependências externas** para Agentes de IA (Google Antigravity, Gemini CLI, Claude Code, Cursor, Windsurf, Cline). Ele atua preventivamente enquanto a IA programa aplicando **Clean Architecture, Deep Modules (Ousterhout), SOLID, Amarras de Tipo, *Fitness Functions* (`.arch-fitness.json`), Perfil opcional `i18n` e Validador CLI Dual-Axis (`check_arch_rules.cjs`)**.
+
+---
+
+## 🤝 Ecossistema Completo de 4 Skills para Engenharia com IA
+
+- **[`repo-architect`](https://github.com/Leo-Cavalli/repo-architect)** — Prevenção, 5 Pilares, `.arch-fitness.json` e Validador CLI Dual-Axis (`--json`).
+- **[`repo-builder`](https://github.com/Leo-Cavalli/repo-builder)** — Anotação ultra-leve `@arch:*` em tempo de escrita + estado incremental.
+- **[`repo-visualizer`](https://github.com/Leo-Cavalli/repo-visualizer)** — Dashboard Visual C4/DER/UML/arc42 bilíngue (`EN` / `PT-BR`) + Gerador Standalone de Prompt LLM.
+- **[`repo-refactor`](https://github.com/Leo-Cavalli/repo-refactor)** — Refatoração cirúrgica segura sob demanda em Ondas (`W0`–`W3`) com Testes de Caracterização e Fronteiras de Autonomia.
+
+---
+
+## 🏛️ Os 5 Pilares Inegociáveis
+
+1. **🔍 Pilar 1 — Check-Before-Create, SSOT & Amarras de Tipo:** reutilizar componentes/serviços antes de criar novos, centralizar regras críticas na Tier 3, proibir *defaults* silenciosos em parâmetros críticos (`currency`, `locale`, `tenantId`) e centralizar `process.env.*`.
+2. **📐 Pilar 2 — Lei da Direção das Dependências (Camadas C3):** fluxo unidirecional `Tier 1 (Screens)` → `Tier 2 (UI)` / `Tier 3 (Services & Adapters)` → `Tier 4 (Interfaces)` / `Tier 5 (Database)`.
+3. **🛡️ Pilar 3 — Deep Modules (Ousterhout), Encapsulamento (*Private-First*) & SOLID:** campos `private`/`protected` por padrão, DIP para serviços externos e **Teste de Deleção** contra *Shallow Modules*.
+4. **📂 Pilar 4 — Anti-"God File" (SRP), Contrato `.env.example` & Filtro Triplo de ADRs:** arquivos coesos (< 300 linhas), variáveis de ambiente documentadas e ADRs no Capítulo 09 do arc42 apenas para decisões de alto impacto.
+5. **🗄️ Pilar 5 — Integridade Relacional Explícita no Banco (DER):** toda chave estrangeira (`*Id` / `*_id`) deve declarar relação explícita (`@relation`, `REFERENCES`, `.references()`).
+
+---
+
+## ⚖️ Validador CLI de Eixo Duplo, `--json` & Perfil Opcional `i18n` (`v1.3.1`)
+
+O `check_arch_rules.cjs` separa **Eixo 1 (Saúde Estrutural + `.arch-fitness.json`)** e **Eixo 2 (Aderência Semântica `@arch`)**, agora com saída **`--json`** para CI e `repo-refactor`:
+
+```bash
+# Auditoria legível no terminal
+node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /caminho/do/seu/projeto
+
+# Saída JSON estruturada (para CI ou repo-refactor)
+node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /caminho/do/seu/projeto --json
+```
+
+### Perfil Opcional `i18n` (Multi-Idioma)
+Ativado apenas quando o projeto declara suporte multi-idioma:
+- Dicionários JSON tipados como SSOT (`src/messages/<locale>.json`) validados por Teste Fitness de paridade 100% de chaves;
+- Erros de domínio (Tier 3) retornados como códigos estáveis (`ERR_*`), nunca frases hardcoded;
+- Regra `.arch-fitness.json` bloqueando `'pt-BR'` hardcoded na UI sem inflar tags `@arch` no `repo-builder`.
+
+---
+
+## 🚀 Como Instalar
+
+```bash
+# Via npx skills (Recomendado)
+npx skills add Leo-Cavalli/repo-architect
+
+# Ou via git clone
+git clone https://github.com/Leo-Cavalli/repo-architect.git ~/.agents/skills/repo-architect
+```
+
+---
+
+## 📄 Licença
+
+Distribuído sob a licença **MIT**. Veja [LICENSE](./LICENSE).

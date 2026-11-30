@@ -1,57 +1,66 @@
-# 🏛️ Repo Architect — Clean Code, Deep Modules, Fitness Functions & Dual-Axis Guardian (`repo-architect` v1.3.0)
+# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Dual-Axis Guardian (`repo-architect` v1.3.1)
+
+> 🇺🇸 **English** | [🇧🇷 Leia em Português](./README.pt-BR.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version: 1.3.0](https://img.shields.io/badge/Version-1.3.0-cyan.svg)](./package.json)
+[![Version: 1.3.1](https://img.shields.io/badge/Version-1.3.1-cyan.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
-[![Triad Ecosystem](https://img.shields.io/badge/Ecosystem-repo--architect_%2B_builder_%2B_visualizer-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
+[![4-Skill Ecosystem](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
 
-**Impeça que a IA degrade a arquitetura do seu projeto ao longo do tempo.**  
-O `repo-architect` é uma **Skill Open Source de Governança Arquitetural e Clean Code** para Agentes de IA (Google Antigravity, Gemini CLI, Claude Code, Cursor, Windsurf, Cline). Ele atua de forma **preventiva** enquanto a IA programa, aplicando 5 Pilares baseados em **Clean Architecture, SOLID, Encapsulamento OOP e Prevenção de Duplicação**, além de incluir um **Validador CLI (`check_arch_rules.cjs`)** sem dependências externas.
+**Stop AI coding agents from degrading your software architecture over time.**  
+`repo-architect` is a **zero-dependency Open Source Architectural Governance Skill** for AI Agents (Google Antigravity, Gemini CLI, Claude Code, Cursor, Windsurf, Cline). It enforces **Clean Architecture, Deep Modules (Ousterhout), SOLID Encapsulation, Type-Driven Guardrails, Project Fitness Functions (`.arch-fitness.json`), optional `i18n` guardrails, and Dual-Axis CLI auditing** (`check_arch_rules.cjs`).
 
 ---
 
-## 🤝 A Tríade de Governança para Agentes de IA
+## 🤝 The 4-Skill AI Engineering Ecosystem
 
-O `repo-architect` fecha o ciclo completo de engenharia de software assistida por IA junto com o **[`repo-builder`](https://github.com/Leo-Cavalli/repo-builder)** e o **[`repo-visualizer`](https://github.com/Leo-Cavalli/repo-visualizer)**:
+`repo-architect` works standalone or as part of a decoupled 4-piece governance loop:
 
 ```text
-┌───────────────────────────┐      ┌───────────────────────────┐      ┌───────────────────────────┐
-│     1. repo-architect     │      │      2. repo-builder      │      │    3. repo-visualizer     │
-│        (PREVENÇÃO)        │ ───► │        (INDEXAÇÃO)        │ ───► │    (AUDITORIA VISUAL)     │
-├───────────────────────────┤      ├───────────────────────────┤      ├───────────────────────────┤
-│ • Check-Before-Create     │      │ • Anota código em tempo   │      │ • Diagramas C4 (C1-C4)    │
-│ • Direção de Camadas C3   │      │   de escrita com @arch:*  │      │ • Diagrama de Banco (DER) │
-│ • Encapsulamento SOLID    │      │ • Economiza até 90% de    │      │ • Diagrama Classes (UML)  │
-│ • Regra Anti-"God File"   │      │   tokens em leituras      │      │ • Mapa de Reuso de UI     │
-│ • Integridade Relacional  │      │   futuras                 │      │ • Editor arc42 + PDF      │
-└───────────────────────────┘      └───────────────────────────┘      └───────────────────────────┘
+┌─────────────────────────┐   ┌─────────────────────────┐   ┌─────────────────────────┐   ┌─────────────────────────┐
+│    1. repo-architect    │   │     2. repo-builder     │   │    3. repo-visualizer   │   │     4. repo-refactor    │
+│      (PREVENTION)       │ → │  (WRITE-TIME INDEXING)  │ → │  (VISUAL AUDIT & C4)    │ → │  (SURGICAL REFACTORING) │
+├─────────────────────────┤   ├─────────────────────────┤   ├─────────────────────────┤   ├─────────────────────────┤
+│ • Check-Before-Create   │   │ • @arch:* annotations   │   │ • C4 (C1-C4), ERD, UML  │   │ • Risk Waves (W0-W3)    │
+│ • C3 Layer Direction    │   │ • Incremental status    │   │ • arc42 + PDF (EN/PT)   │   │ • Blast Radius checks   │
+│ • Deep Modules & SOLID  │   │   pending/modified→read │   │ • Standalone LLM Prompt │   │ • Characterization Tests│
+│ • .arch-fitness.json    │   │ • Up to 90% fewer tokens│   │   & refactor-manifest   │   │ • Green/Yellow/Red Gate │
+└─────────────────────────┘   └─────────────────────────┘   └─────────────────────────┘   └─────────────────────────┘
 ```
 
----
-
-## 🏛️ Os 5 Pilares do `repo-architect`
-
-1. **🔍 Pilar 1 — Protocolo "Check-Before-Create" (Anti-Duplicação):**
-   - Obriga a IA a verificar componentes UI (`src/components/`), funções utilitárias (`src/utils/`) e serviços (`src/domain/`) existentes antes de criar novos, aumentando o reuso e economizando tokens.
-2. **📐 Pilar 2 — Lei da Direção das Dependências (Camadas Topológicas C3):**
-   - Impõe fluxo unidirecional estrito (`Tier 1: Screens` $\rightarrow$ `Tier 2: UI Widgets` / `Tier 3: Domain Services & Adapters` $\rightarrow$ `Tier 4: Interfaces & Contracts` / `Tier 5: Database`). Proíbe telas de acessarem o banco ou SDKs externos diretamente, mantendo o **Diagrama C3 do `repo-visualizer` sempre limpo e desemaranhado**.
-3. **🛡️ Pilar 3 — Deep Modules (Ousterhout), Encapsulamento (*Private-First*) & SOLID:**
-   - Atributos internos de classes nascem `private` ou `protected` por padrão; integrações externas exigem `interface` + `Adapter`; e o **Teste de Deleção** (*A Philosophy of Software Design*) bloqueia *Shallow Modules* (wrappers rasos sem valor).
-4. **📂 Pilar 4 — Padronização de Pastas, Anti-"God File" (SRP) & Filtro Triplo de ADRs:**
-   - Mantém arquivos pequenos e coesos (`pages/`, `components/ui/`, `domain/`, `adapters/`, `utils/`, `prisma/`) e aplica o **Filtro Triplo de ADR** (difícil de reverter + surpreendente sem contexto + trade-offs reais) para o Capítulo 09 do arc42.
-5. **🗄️ Pilar 5 — Integridade Relacional Explícita no Banco (DER):**
-   - Garante que toda coluna de chave estrangeira (`*Id` / `*_id`) declare seu relacionamento explícito (`@relation`, `REFERENCES`, `.references()`), evitando tabelas órfãs no **Diagrama DER**.
+- **[`repo-architect`](https://github.com/Leo-Cavalli/repo-architect)** — Preventive rules + Dual-Axis CLI + `.arch-fitness.json`
+- **[`repo-builder`](https://github.com/Leo-Cavalli/repo-builder)** — Ultra-light write-time `@arch:*` metadata
+- **[`repo-visualizer`](https://github.com/Leo-Cavalli/repo-visualizer)** — Interactive C4/ERD/UML/arc42 Dashboard (EN / PT-BR) + standalone LLM Prompt Builder
+- **[`repo-refactor`](https://github.com/Leo-Cavalli/repo-refactor)** — On-demand safe surgical refactoring for medium/large codebases
 
 ---
 
-## ⚖️ Validador CLI de Eixo Duplo & *Fitness Functions* (*Dual-Axis Audit* — `check_arch_rules.cjs` v1.3.0)
+## 🏛️ The 5 Non-Negotiable Pillars
 
-O validador `check_arch_rules.cjs` **nunca mistura placares** — ele reporta dois eixos independentes:
-- **🏛️ EIXO 1 — Saúde Estrutural:** Violações de camada C3, Encapsulamento OOP, *Shallow Modules* (*Teste de Deleção*), *God Files* (> 300 linhas), componentes UI sem uso, FKs órfãs no DER, **Auditoria de Contrato de Env** e ***Fitness Functions* customizadas por projeto (`.arch-fitness.json`)**.
-- **🏷️ EIXO 2 — Aderência Semântica (`@arch` vs. Código Real):** Cobertura de tags `@arch:*`, *Role Drift* (tag contradizendo o código real), `@arch:external` ausente em adaptadores e tags `pending`/`modified` aguardando sincronização no `repo-visualizer`.
+1. **🔍 Pillar 1 — Check-Before-Create, SSOT & Type-Driven Guardrails:**
+   - Reuse existing UI components, utilities, and domain services before creating duplicates.
+   - Keep business aggregations as Single Source of Truth (Tier 3) and eliminate silent defaults on critical parameters (e.g., `currency`, `locale`, `tenantId`).
+   - Centralize `process.env.*` reads in a validated `env` module.
+2. **📐 Pillar 2 — Strict Dependency Direction (C3 Topological Layers):**
+   - `Tier 1 (Screens)` → `Tier 2 (UI Widgets)` / `Tier 3 (Domain Services & Adapters)` → `Tier 4 (Interfaces & Abstract Entities)` / `Tier 5 (Database)`. Screens never query the database directly.
+3. **🛡️ Pillar 3 — Deep Modules (Ousterhout), Private-First Encapsulation & SOLID:**
+   - Default to `private`/`protected` fields, apply Dependency Inversion (`interface` + `Adapter`) for external APIs, and pass Ousterhout's **Deletion Test** (avoid shallow pass-through wrappers).
+4. **📂 Pillar 4 — Anti-"God File" (SRP), `.env.example` Contract & Triple ADR Filter:**
+   - Keep files cohesive (< 300 lines), document every `process.env.*` variable in `.env.example`, and log ADRs in `doc/architecture/09_architecture_decisions.md` only when hard to reverse, non-obvious, and involving real trade-offs.
+5. **🗄️ Pillar 5 — Explicit Relational Integrity (ERD):**
+   - Every foreign key column (`*Id` / `*_id`) must declare an explicit relation (`@relation`, `FOREIGN KEY ... REFERENCES`, `.references()`).
 
-### 🛡️ Travas Customizadas por Projeto (`.arch-fitness.json` — `v1.3.0`)
-Crie opcionalmente um arquivo `.arch-fitness.json` na raiz de qualquer projeto para aplicar invariantes específicas do seu domínio (ex.: proibir moeda literal em UI, proibir queries sem `tenantId`, exigir UTC em datas) diretamente no Eixo 1:
+---
+
+## ⚖️ Dual-Axis CLI Validator & Project Fitness Functions (`v1.3.1`)
+
+`check_arch_rules.cjs` isolates two independent scores and supports **`--json`** output for CI pipelines and `repo-refactor`:
+
+- **🏛️ AXIS 1 — Structural Health:** C3 layer violations, OOP encapsulation, shallow modules, God files (>300 lines), unused UI components, orphan FKs, `.env.example` contract, and custom **`.arch-fitness.json`** rules.
+- **🏷️ AXIS 2 — Semantic Compliance (`@arch` vs. Real Code):** `@arch:*` coverage, role drift, missing `@arch:external` on adapters, and `pending`/`modified` tags awaiting sync.
+
+### 🛡️ Project Fitness Functions (`.arch-fitness.json`) & Optional `i18n` Profile
+Add `.arch-fitness.json` at your repository root to enforce domain invariants (multi-currency, multi-language `i18n`, multi-tenant, security):
 
 ```json
 {
@@ -62,52 +71,54 @@ Crie opcionalmente um arquivo `.arch-fitness.json` na raiz de qualquer projeto p
       "include": ["src/app/**/*.tsx", "src/components/**/*.tsx"],
       "exclude": ["**/__tests__/**"],
       "forbiddenPattern": "formatCents\\([^,\\n]+,\\s*'(BRL|USD|CNY|EUR|TWD)'\\s*\\)",
-      "message": "Proibido fixar moeda literal na UI. Passe a moeda dinâmica ou reportingCurrency."
+      "message": "Never hardcode a literal currency in UI. Pass dynamic currency or reportingCurrency."
+    },
+    {
+      "id": "no-hardcoded-locale-ui",
+      "severity": "ERROR",
+      "include": ["src/app/**/*.tsx", "src/components/**/*.tsx"],
+      "exclude": ["**/__tests__/**"],
+      "forbiddenPattern": "(toLocaleDateString|toLocaleString|NumberFormat|DateTimeFormat)\\(\\s*['\"]pt-BR['\"]",
+      "message": "Never hardcode 'pt-BR' in multi-language UI. Use the active user locale."
     }
   ]
 }
 ```
 
+When a project enables the **Optional `i18n` Profile**, `repo-architect` enforces typed JSON dictionaries (`src/messages/<locale>.json`) with 100% key parity tests, stable domain error codes (`ERR_*`) instead of hardcoded localized sentences, and zero extra per-string `@arch` tags.
+
 ---
 
-## 🚀 Como Instalar na sua IA
+## 🚀 Installation
 
-### Opção 1: Via `npx skills` (Recomendado)
+### Option 1: Via `npx skills` (Recommended)
 ```bash
 npx skills add Leo-Cavalli/repo-architect
 ```
 
-### Opção 2: Via `git clone` direto na pasta de Skills da sua IA
-
-- **Google Antigravity / Cursor / Windsurf / Agentes padrão `.agents`:**
-  ```bash
-  git clone https://github.com/Leo-Cavalli/repo-architect.git ~/.agents/skills/repo-architect
-  ```
-
-- **Gemini CLI:**
-  ```bash
-  git clone https://github.com/Leo-Cavalli/repo-architect.git ~/.gemini/skills/repo-architect
-  ```
-
----
-
-## 💻 Usando o Validador CLI (`check_arch_rules.cjs`)
-
-Além de guiar a IA durante a geração de código, o `repo-architect` inclui um script CLI ultrarrápido (Zero Dependências, apenas Node.js) que audita qualquer repositório contra os 5 Pilares:
-
+### Option 2: Via `git clone`
 ```bash
-node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /caminho/do/seu/projeto
+# Google Antigravity / Cursor / Windsurf / standard .agents
+git clone https://github.com/Leo-Cavalli/repo-architect.git ~/.agents/skills/repo-architect
+
+# Gemini CLI
+git clone https://github.com/Leo-Cavalli/repo-architect.git ~/.gemini/skills/repo-architect
 ```
 
-O validador verifica automaticamente:
-- Violações de camada (ex.: Tela importando Prisma/SQL direto).
-- Quebras de encapsulamento OOP (classes com excesso de atributos `public`) e *Shallow Modules*.
-- Arquivos monolíticos (*God Files* > 300 linhas).
-- Chaves estrangeiras órfãs no banco de dados sem `@relation` / `REFERENCES`.
-- **Contrato de Env (`v1.2.0`):** `process.env.*` duplicada fora de um módulo central (`env.ts`/`config.ts`) ou não documentada em `.env.example`.
+---
+
+## 💻 Running the CLI Validator
+
+```bash
+# Human-readable Dual-Axis audit
+node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /path/to/your/repo
+
+# Machine-readable JSON output (CI / repo-refactor integration)
+node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /path/to/your/repo --json
+```
 
 ---
 
-## 📄 Licença
+## 📄 License
 
-Distribuído sob a licença **MIT**. Veja o arquivo [LICENSE](./LICENSE) para mais detalhes.
+Distributed under the **MIT License**. See [LICENSE](./LICENSE).

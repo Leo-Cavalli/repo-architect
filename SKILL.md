@@ -48,10 +48,12 @@ Após criar ou refatorar arquivos, valide **separadamente** o **Eixo 1 (Saúde E
 ```bash
 # Substitua pelo diretório onde a skill está instalada (~/.gemini/skills/ ou ~/.agents/skills/)
 node "<diretorio-da-skill>/repo-architect/scripts/check_arch_rules.cjs" /caminho/do/repositorio
+# Saída estruturada em JSON (para CI ou consumo por repo-refactor):
+node "<diretorio-da-skill>/repo-architect/scripts/check_arch_rules.cjs" /caminho/do/repositorio --json
 ```
 
 ### Travas Customizadas por Projeto (`.arch-fitness.json` — Opcional)
-Ao iniciar um projeto com regras transversais críticas (ex.: multi-moeda, multi-tenant, fuso horário, segurança), crie um arquivo **`.arch-fitness.json`** na raiz do projeto. O `check_arch_rules.cjs` o lê automaticamente no Eixo 1:
+Ao iniciar um projeto com regras transversais críticas (ex.: multi-moeda, multi-idioma `i18n`, multi-tenant, fuso horário, segurança), crie um arquivo **`.arch-fitness.json`** na raiz do projeto. O `check_arch_rules.cjs` o lê automaticamente no Eixo 1:
 
 ```json
 {
@@ -63,11 +65,25 @@ Ao iniciar um projeto com regras transversais críticas (ex.: multi-moeda, multi
       "exclude": ["**/__tests__/**"],
       "forbiddenPattern": "formatCents\\([^,\\n]+,\\s*'(BRL|USD|CNY|EUR|TWD)'\\s*\\)",
       "message": "Proibido fixar moeda literal na UI. Passe a moeda dinâmica ou reportingCurrency."
+    },
+    {
+      "id": "no-hardcoded-locale-ui",
+      "severity": "ERROR",
+      "include": ["src/app/**/*.tsx", "src/components/**/*.tsx"],
+      "exclude": ["**/__tests__/**"],
+      "forbiddenPattern": "(toLocaleDateString|toLocaleString|NumberFormat|DateTimeFormat)\\(\\s*['\"]pt-BR['\"]",
+      "message": "Proibido fixar locale 'pt-BR' na UI em projetos multi-idioma. Use o locale ativo do usuário."
     }
   ]
 }
 ```
 *(Cada regra aceita `forbiddenPattern` e/ou `requiredPattern`, `include`, `exclude`, `severity` e `message`.)*
+
+### Perfil Opcional `i18n` (Ativar apenas em Projetos Multi-Idioma)
+Quando o projeto declarar suporte multi-idioma (definido no kickoff ou `GEMINI.md`), aplique 3 guardrails leves sem inflar tags `@arch`:
+1. **SSOT de Dicionários Tipados (`src/messages/<locale>.json`):** centralize toda copy de interface em arquivos JSON por locale (ex.: `pt-BR`, `en`, `zh-CN`, `es-AR`, `es-PY`) e crie um **Teste Fitness no Vitest** garantindo 100% de paridade de chaves entre todos os locales.
+2. **Códigos de Erro no Domínio (Tier 3), nunca frases:** serviços de domínio e validadores retornam códigos estáveis (`ERR_STATEMENT_LOCKED`, `ERR_INVALID_CURRENCY`) traduzidos apenas na camada de apresentação (Tier 1/2).
+3. **Zero Tags `@arch` por String:** marque apenas o módulo central de i18n (`@arch:role utility`, `@arch:tier 3`) e deixe a validação de cobertura para as *Fitness Functions* determinísticas (0 tokens extras de LLM).
 
 ---
 

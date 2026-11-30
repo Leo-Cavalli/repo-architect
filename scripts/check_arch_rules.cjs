@@ -561,10 +561,17 @@ function printAxis(title, items) {
 }
 
 function main() {
-  const target = process.argv[2] || process.cwd();
+  const args = process.argv.slice(2);
+  const asJson = args.includes('--json');
+  const target = args.find(a => !a.startsWith('--')) || process.cwd();
   const result = auditRepository(target);
 
-  console.log(`\n🏛️  [repo-architect v1.3.0] Auditoria de Eixo Duplo (Dual-Axis)`);
+  if (asJson) {
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+
+  console.log(`\n🏛️  [repo-architect v1.3.1] Auditoria de Eixo Duplo (Dual-Axis)`);
   console.log(`📂 Repositório: ${result.absRoot} (${result.totalFiles} arquivos)`);
   if (result.fitnessRuleCount > 0) {
     console.log(`🛡️  Fitness Functions: ${result.fitnessRuleCount} regra(s) ativa(s) de .arch-fitness.json`);

@@ -46,6 +46,8 @@ node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /caminho/do/se
 ### Perfil Opcional `i18n` (Multi-Idioma)
 Ativado apenas quando o projeto declara suporte multi-idioma:
 - Dicionários JSON tipados como SSOT (`src/messages/<locale>.json`) validados por Teste Fitness de paridade 100% de chaves;
+- **Hidratação SSR → Client (`initialMessages`):** o Server Layout raiz passa o dicionário ativo ao `LocaleProvider` client, evitando chaves cruas por dessincronização de HMR/bundle;
+- **Zero Display Copy em Engines de Dados (Tier 3):** motores retornam IDs/enums estáveis (`UNCATEGORIZED_ID`, `UNCLASSIFIED`, `INCOME`, `SURPLUS`) traduzidos apenas na camada de UI;
 - Erros de domínio (Tier 3) retornados como códigos estáveis (`ERR_*`), nunca frases hardcoded;
 - Regra `.arch-fitness.json` bloqueando `'pt-BR'` hardcoded na UI sem inflar tags `@arch` no `repo-builder`.
 

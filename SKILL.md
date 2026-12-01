@@ -80,10 +80,12 @@ Ao iniciar um projeto com regras transversais críticas (ex.: multi-moeda, multi
 *(Cada regra aceita `forbiddenPattern` e/ou `requiredPattern`, `include`, `exclude`, `severity` e `message`.)*
 
 ### Perfil Opcional `i18n` (Ativar apenas em Projetos Multi-Idioma)
-Quando o projeto declarar suporte multi-idioma (definido no kickoff ou `GEMINI.md`), aplique 3 guardrails leves sem inflar tags `@arch`:
+Quando o projeto declarar suporte multi-idioma (definido no kickoff ou `GEMINI.md`), aplique 5 guardrails leves sem inflar tags `@arch`:
 1. **SSOT de Dicionários Tipados (`src/messages/<locale>.json`):** centralize toda copy de interface em arquivos JSON por locale (ex.: `pt-BR`, `en`, `zh-CN`, `es-AR`, `es-PY`) e crie um **Teste Fitness no Vitest** garantindo 100% de paridade de chaves entre todos os locales.
-2. **Códigos de Erro no Domínio (Tier 3), nunca frases:** serviços de domínio e validadores retornam códigos estáveis (`ERR_STATEMENT_LOCKED`, `ERR_INVALID_CURRENCY`) traduzidos apenas na camada de apresentação (Tier 1/2).
-3. **Zero Tags `@arch` por String:** marque apenas o módulo central de i18n (`@arch:role utility`, `@arch:tier 3`) e deixe a validação de cobertura para as *Fitness Functions* determinísticas (0 tokens extras de LLM).
+2. **Hidratação SSR → Client (*SSR-Authoritative Dictionary*):** em frameworks SSR (ex.: Next.js App Router), o Server Layout raiz deve passar explicitamente `initialMessages` ao `LocaleProvider` client (com `useEffect` de sincronização), impedindo chaves cruas (`namespace.key`) por dessincronização de bundle/HMR.
+3. **Zero Display Copy em Engines de Dados (Tier 3):** motores de analytics, gráficos e domínio retornam IDs/enums estáveis (`UNCATEGORIZED_ID`, `UNCLASSIFIED`, `INCOME`, `SURPLUS`), delegando 100% da tradução visual para a borda de UI (Tier 1/2).
+4. **Códigos de Erro no Domínio (Tier 3), nunca frases:** serviços de domínio e validadores retornam códigos estáveis (`ERR_STATEMENT_LOCKED`, `ERR_INVALID_CURRENCY`) traduzidos apenas na camada de apresentação (Tier 1/2).
+5. **Zero Tags `@arch` por String:** marque apenas o módulo central de i18n (`@arch:role utility`, `@arch:tier 3`) e deixe a validação de cobertura para as *Fitness Functions* determinísticas (0 tokens extras de LLM).
 
 ---
 

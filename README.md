@@ -85,7 +85,7 @@ Add `.arch-fitness.json` at your repository root to enforce domain invariants (m
 }
 ```
 
-When a project enables the **Optional `i18n` Profile**, `repo-architect` enforces typed JSON dictionaries (`src/messages/<locale>.json`) with 100% key parity tests, stable domain error codes (`ERR_*`) instead of hardcoded localized sentences, and zero extra per-string `@arch` tags.
+When a project enables the **Optional `i18n` Profile**, `repo-architect` enforces typed JSON dictionaries (`src/messages/<locale>.json`) with 100% key parity tests, **SSR-authoritative dictionary hydration** (`initialMessages` passed from Server Layout to Client Provider), **zero display copy in Tier 3 data engines** (returning stable IDs/enums translated in UI), stable domain error codes (`ERR_*`), and zero extra per-string `@arch` tags.
 
 ---
 

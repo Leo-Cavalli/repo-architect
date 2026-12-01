@@ -1,23 +1,24 @@
-# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Auditoria de Eixo Duplo (`repo-architect` v1.3.1)
+# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Auditoria de Eixo Duplo (`repo-architect` v1.4.0)
 
 > [🇺🇸 Read in English](./README.md) | 🇧🇷 **Português (BR)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version: 1.3.1](https://img.shields.io/badge/Version-1.3.1-cyan.svg)](./package.json)
+[![Version: 1.4.0](https://img.shields.io/badge/Version-1.4.0-cyan.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
-[![4-Skill Ecosystem](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
+[![Ecossistema 5 Skills](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor_%2B_security-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
 
 **Impeça que a IA degrade a arquitetura do seu projeto ao longo do tempo.**  
-O `repo-architect` é uma **Skill Open Source sem dependências externas** para Agentes de IA (Google Antigravity, Gemini CLI, Claude Code, Cursor, Windsurf, Cline). Ele atua preventivamente enquanto a IA programa aplicando **Clean Architecture, Deep Modules (Ousterhout), SOLID, Amarras de Tipo, *Fitness Functions* (`.arch-fitness.json`), Perfil opcional `i18n` e Validador CLI Dual-Axis (`check_arch_rules.cjs`)**.
+O `repo-architect` é uma **Skill Open Source sem dependências externas** para Agentes de IA (Google Antigravity, Gemini CLI, Claude Code, Cursor, Windsurf, Cline). Ele atua preventivamente enquanto a IA programa aplicando **Clean Architecture, Deep Modules (Ousterhout), SOLID, Amarras de Tipo, *Fitness Functions* (`.arch-fitness.json`), Perfis opcionais `i18n` e `Security by Design` e Validador CLI Dual-Axis (`check_arch_rules.cjs`)**.
 
 ---
 
-## 🤝 Ecossistema Completo de 4 Skills para Engenharia com IA
+## 🤝 Ecossistema Completo de 5 Skills para Engenharia com IA
 
-- **[`repo-architect`](https://github.com/Leo-Cavalli/repo-architect)** — Prevenção, 5 Pilares, `.arch-fitness.json` e Validador CLI Dual-Axis (`--json`).
+- **[`repo-architect`](https://github.com/Leo-Cavalli/repo-architect)** — Prevenção, 5 Pilares, `.arch-fitness.json`, Perfis `i18n` / `Security by Design` e Validador CLI Dual-Axis (`--json`).
 - **[`repo-builder`](https://github.com/Leo-Cavalli/repo-builder)** — Anotação ultra-leve `@arch:*` em tempo de escrita + estado incremental.
 - **[`repo-visualizer`](https://github.com/Leo-Cavalli/repo-visualizer)** — Dashboard Visual C4/DER/UML/arc42 bilíngue (`EN` / `PT-BR`) + Gerador Standalone de Prompt LLM.
 - **[`repo-refactor`](https://github.com/Leo-Cavalli/repo-refactor)** — Refatoração cirúrgica segura sob demanda em Ondas (`W0`–`W3`) com Testes de Caracterização e Fronteiras de Autonomia.
+- **[`repo-security`](https://github.com/Leo-Cavalli/repo-security)** — Auditor autônomo OWASP Web/LLM/Supply-Chain sob demanda, Threat Modeling STRIDE e Prompt Standalone de Remediação.
 
 ---
 
@@ -31,7 +32,7 @@ O `repo-architect` é uma **Skill Open Source sem dependências externas** para 
 
 ---
 
-## ⚖️ Validador CLI de Eixo Duplo, `--json` & Perfil Opcional `i18n` (`v1.3.1`)
+## ⚖️ Validador CLI de Eixo Duplo, `--json` & Perfis Opcionais (`v1.4.0`)
 
 O `check_arch_rules.cjs` separa **Eixo 1 (Saúde Estrutural + `.arch-fitness.json`)** e **Eixo 2 (Aderência Semântica `@arch`)**, agora com saída **`--json`** para CI e `repo-refactor`:
 
@@ -50,6 +51,15 @@ Ativado apenas quando o projeto declara suporte multi-idioma:
 - **Zero Display Copy em Engines de Dados (Tier 3):** motores retornam IDs/enums estáveis (`UNCATEGORIZED_ID`, `UNCLASSIFIED`, `INCOME`, `SURPLUS`) traduzidos apenas na camada de UI;
 - Erros de domínio (Tier 3) retornados como códigos estáveis (`ERR_*`), nunca frases hardcoded;
 - Regra `.arch-fitness.json` bloqueando `'pt-BR'` hardcoded na UI sem inflar tags `@arch` no `repo-builder`.
+
+### Perfil Opcional `security` (*Security by Design* durante a Construção — `v1.4.0`)
+6 guardrails curtos e ultra-leves aplicados já na escrita de código:
+- Todo input externo validado com Zod + `.max()`;
+- Toda rota privada `/api/*` exige autenticação autoritativa no servidor (nunca confiar apenas em middleware);
+- Zero sinks perigosos (`eval`, `new Function`, `sql.raw`, `dangerouslySetInnerHTML` não auditado);
+- Webhooks externos com HMAC-SHA256 + `crypto.timingSafeEqual` + janela anti-replay;
+- Uploads com *magic bytes*, anti-ZIP-bomb e anti-ReDoS;
+- ***Zero-Slop-Squatting***: preferir APIs nativas antes de adicionar pacotes externos. Para auditoria profunda e STRIDE, combine opcionalmente com **[`repo-security`](https://github.com/Leo-Cavalli/repo-security)**.
 
 ---
 

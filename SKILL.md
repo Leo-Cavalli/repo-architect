@@ -87,6 +87,16 @@ Quando o projeto declarar suporte multi-idioma (definido no kickoff ou `GEMINI.m
 4. **Códigos de Erro no Domínio (Tier 3), nunca frases:** serviços de domínio e validadores retornam códigos estáveis (`ERR_STATEMENT_LOCKED`, `ERR_INVALID_CURRENCY`) traduzidos apenas na camada de apresentação (Tier 1/2).
 5. **Zero Tags `@arch` por String:** marque apenas o módulo central de i18n (`@arch:role utility`, `@arch:tier 3`) e deixe a validação de cobertura para as *Fitness Functions* determinísticas (0 tokens extras de LLM).
 
+### Perfil Opcional `security` (*Security by Design* durante a Construção)
+Em aplicações com autenticação, dados financeiros, uploads ou IA, aplique 6 guardrails leves já na escrita de código (0 bloat de contexto):
+1. **Validação com Teto:** todo input externo (API, upload, texto livre) validado com Zod + `.max(...)` explícito;
+2. **Auth Autoritativa no Servidor:** toda rota privada (`/api/*`) chama helper de autenticação server-side (nunca confiar apenas em middleware);
+3. **Zero Sinks Perigosos:** proibir `eval()`, `new Function()`, `sql.raw()`, `.innerHTML =` e `dangerouslySetInnerHTML` não auditado;
+4. **Webhooks Criptográficos:** validar assinatura HMAC-SHA256 com `crypto.timingSafeEqual` + janela anti-replay;
+5. **Uploads & Parsers Seguros:** conferir *magic bytes*, limitar descompressão (anti-ZIP-bomb) e evitar `new RegExp(...)` com input não sanitizado (anti-ReDoS);
+6. ***Zero-Slop-Squatting*:** preferir APIs nativas (`node:crypto`, `node:zlib`, Web APIs) antes de instalar pacotes externos.
+*(Para auditoria profunda, Threat Model STRIDE e geração de `security-manifest.json`, invoque `repo-security` se estiver instalada.)*
+
 ---
 
 ## 3. Referência Profunda (Carregamento Sob Demanda)

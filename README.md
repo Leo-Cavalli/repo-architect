@@ -1,37 +1,38 @@
-# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Dual-Axis Guardian (`repo-architect` v1.3.1)
+# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Dual-Axis Guardian (`repo-architect` v1.4.0)
 
 > 🇺🇸 **English** | [🇧🇷 Leia em Português](./README.pt-BR.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version: 1.3.1](https://img.shields.io/badge/Version-1.3.1-cyan.svg)](./package.json)
+[![Version: 1.4.0](https://img.shields.io/badge/Version-1.4.0-cyan.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
-[![4-Skill Ecosystem](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
+[![5-Skill Ecosystem](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor_%2B_security-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
 
 **Stop AI coding agents from degrading your software architecture over time.**  
-`repo-architect` is a **zero-dependency Open Source Architectural Governance Skill** for AI Agents (Google Antigravity, Gemini CLI, Claude Code, Cursor, Windsurf, Cline). It enforces **Clean Architecture, Deep Modules (Ousterhout), SOLID Encapsulation, Type-Driven Guardrails, Project Fitness Functions (`.arch-fitness.json`), optional `i18n` guardrails, and Dual-Axis CLI auditing** (`check_arch_rules.cjs`).
+`repo-architect` is a **zero-dependency Open Source Architectural Governance Skill** for AI Agents (Google Antigravity, Gemini CLI, Claude Code, Cursor, Windsurf, Cline). It enforces **Clean Architecture, Deep Modules (Ousterhout), SOLID Encapsulation, Type-Driven Guardrails, Project Fitness Functions (`.arch-fitness.json`), optional `i18n` & `Security by Design` profiles, and Dual-Axis CLI auditing** (`check_arch_rules.cjs`).
 
 ---
 
-## 🤝 The 4-Skill AI Engineering Ecosystem
+## 🤝 The 5-Skill AI Engineering Ecosystem
 
-`repo-architect` works standalone or as part of a decoupled 4-piece governance loop:
+`repo-architect` works standalone or as part of a decoupled 5-piece governance loop:
 
 ```text
-┌─────────────────────────┐   ┌─────────────────────────┐   ┌─────────────────────────┐   ┌─────────────────────────┐
-│    1. repo-architect    │   │     2. repo-builder     │   │    3. repo-visualizer   │   │     4. repo-refactor    │
-│      (PREVENTION)       │ → │  (WRITE-TIME INDEXING)  │ → │  (VISUAL AUDIT & C4)    │ → │  (SURGICAL REFACTORING) │
-├─────────────────────────┤   ├─────────────────────────┤   ├─────────────────────────┤   ├─────────────────────────┤
-│ • Check-Before-Create   │   │ • @arch:* annotations   │   │ • C4 (C1-C4), ERD, UML  │   │ • Risk Waves (W0-W3)    │
-│ • C3 Layer Direction    │   │ • Incremental status    │   │ • arc42 + PDF (EN/PT)   │   │ • Blast Radius checks   │
-│ • Deep Modules & SOLID  │   │   pending/modified→read │   │ • Standalone LLM Prompt │   │ • Characterization Tests│
-│ • .arch-fitness.json    │   │ • Up to 90% fewer tokens│   │   & refactor-manifest   │   │ • Green/Yellow/Red Gate │
-└─────────────────────────┘   └─────────────────────────┘   └─────────────────────────┘   └─────────────────────────┘
+┌─────────────────────┐   ┌─────────────────────┐   ┌─────────────────────┐   ┌─────────────────────┐   ┌─────────────────────┐
+│  1. repo-architect  │   │   2. repo-builder   │   │  3. repo-visualizer │   │   4. repo-refactor  │   │   5. repo-security  │
+│ (BUILD PREVENTION)  │ → │ (WRITE-TIME INDEX)  │ → │  (VISUAL C4/arc42)  │ → │ (SURGICAL REFACTOR) │ ↔ │  (OWASP/LLM AUDIT)  │
+├─────────────────────┤   ├─────────────────────┤   ├─────────────────────┤   ├─────────────────────┤   ├─────────────────────┤
+│ • Check-Before-New  │   │ • @arch:* metadata  │   │ • C4, ERD, UML      │   │ • Risk Waves W0-W3  │   │ • 7 Static Scanners │
+│ • C3 Layers & SOLID │   │ • Incremental sync  │   │ • arc42 + PDF EN/PT │   │ • Blast Radius      │   │ • STRIDE & Kerckhoff│
+│ • .arch-fitness.json│   │ • Up to 90% fewer   │   │ • Standalone Prompt │   │ • Char. Tests       │   │ • Standalone Prompt │
+│ • i18n & Security   │   │   context tokens    │   │   & manifest JSON   │   │ • Green/Yellow/Red  │   │   + CLI Nudge Hint  │
+└─────────────────────┘   └─────────────────────┘   └─────────────────────┘   └─────────────────────┘   └─────────────────────┘
 ```
 
-- **[`repo-architect`](https://github.com/Leo-Cavalli/repo-architect)** — Preventive rules + Dual-Axis CLI + `.arch-fitness.json`
+- **[`repo-architect`](https://github.com/Leo-Cavalli/repo-architect)** — Preventive rules + Dual-Axis CLI + `.arch-fitness.json` + optional `i18n` & `Security by Design`
 - **[`repo-builder`](https://github.com/Leo-Cavalli/repo-builder)** — Ultra-light write-time `@arch:*` metadata
 - **[`repo-visualizer`](https://github.com/Leo-Cavalli/repo-visualizer)** — Interactive C4/ERD/UML/arc42 Dashboard (EN / PT-BR) + standalone LLM Prompt Builder
 - **[`repo-refactor`](https://github.com/Leo-Cavalli/repo-refactor)** — On-demand safe surgical refactoring for medium/large codebases
+- **[`repo-security`](https://github.com/Leo-Cavalli/repo-security)** — On-demand autonomous OWASP Web/LLM/Supply-Chain auditor & STRIDE Threat Modeling
 
 ---
 
@@ -52,14 +53,14 @@
 
 ---
 
-## ⚖️ Dual-Axis CLI Validator & Project Fitness Functions (`v1.3.1`)
+## ⚖️ Dual-Axis CLI Validator, Fitness Functions & Optional Profiles (`v1.4.0`)
 
 `check_arch_rules.cjs` isolates two independent scores and supports **`--json`** output for CI pipelines and `repo-refactor`:
 
 - **🏛️ AXIS 1 — Structural Health:** C3 layer violations, OOP encapsulation, shallow modules, God files (>300 lines), unused UI components, orphan FKs, `.env.example` contract, and custom **`.arch-fitness.json`** rules.
 - **🏷️ AXIS 2 — Semantic Compliance (`@arch` vs. Real Code):** `@arch:*` coverage, role drift, missing `@arch:external` on adapters, and `pending`/`modified` tags awaiting sync.
 
-### 🛡️ Project Fitness Functions (`.arch-fitness.json`) & Optional `i18n` Profile
+### 🛡️ Project Fitness Functions (`.arch-fitness.json`), Optional `i18n` & `Security by Design` Profiles
 Add `.arch-fitness.json` at your repository root to enforce domain invariants (multi-currency, multi-language `i18n`, multi-tenant, security):
 
 ```json
@@ -85,7 +86,8 @@ Add `.arch-fitness.json` at your repository root to enforce domain invariants (m
 }
 ```
 
-When a project enables the **Optional `i18n` Profile**, `repo-architect` enforces typed JSON dictionaries (`src/messages/<locale>.json`) with 100% key parity tests, **SSR-authoritative dictionary hydration** (`initialMessages` passed from Server Layout to Client Provider), **zero display copy in Tier 3 data engines** (returning stable IDs/enums translated in UI), stable domain error codes (`ERR_*`), and zero extra per-string `@arch` tags.
+- **Optional `i18n` Profile:** enforces typed JSON dictionaries (`src/messages/<locale>.json`) with 100% key parity tests, **SSR-authoritative dictionary hydration** (`initialMessages`), **zero display copy in Tier 3 data engines**, stable domain error codes (`ERR_*`), and zero per-string `@arch` bloat.
+- **Optional `security` (*Security by Design*) Profile (`v1.4.0`):** 6 ultra-light build-time rules (Zod + `.max()` on external inputs, authoritative server-side auth on every private API route, zero dangerous sinks, HMAC + `timingSafeEqual` on webhooks, magic-byte/anti-ReDoS upload checks, and *Zero-Slop-Squatting* native-first dependencies). For deep OWASP/LLM auditing and STRIDE Threat Modeling, pair optionally with **[`repo-security`](https://github.com/Leo-Cavalli/repo-security)**.
 
 ---
 

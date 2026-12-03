@@ -1,9 +1,9 @@
-# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Dual-Axis Guardian (`repo-architect` v1.5.0)
+# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Dual-Axis Guardian (`repo-architect` v1.5.1)
 
 > 🇺🇸 **English** | [🇧🇷 Leia em Português](./README.pt-BR.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version: 1.5.0](https://img.shields.io/badge/Version-1.5.0-cyan.svg)](./package.json)
+[![Version: 1.5.1](https://img.shields.io/badge/Version-1.5.1-cyan.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
 [![5-Skill Ecosystem](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor_%2B_security-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
 
@@ -87,7 +87,7 @@ Add `.arch-fitness.json` at your repository root to enforce domain invariants (m
 ```
 
 - **Optional `i18n` Profile:** enforces typed JSON dictionaries (`src/messages/<locale>.json`) with 100% key parity tests, **SSR-authoritative dictionary hydration** (`initialMessages`), **zero display copy in Tier 3 data engines**, stable domain error codes (`ERR_*`), and zero per-string `@arch` bloat.
-- **Optional `security` (*Security by Design*) Profile (`v1.4.0`):** 6 ultra-light build-time rules (Zod + `.max()` on external inputs, authoritative server-side auth on every private API route, zero dangerous sinks, HMAC + `timingSafeEqual` on webhooks, magic-byte/anti-ReDoS upload checks, and *Zero-Slop-Squatting* native-first dependencies). For deep OWASP/LLM auditing and STRIDE Threat Modeling, pair optionally with **[`repo-security`](https://github.com/Leo-Cavalli/repo-security)**.
+- **Optional `security` (*Security by Design*) Profile (`v1.5.1`):** 8 ultra-light build-time rules + standalone conditional pre-design alignment check (compatible with `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`): Zod + `.max()` on external inputs, authoritative server-side auth on every private API route, zero dangerous sinks, HMAC + `timingSafeEqual` on webhooks, magic-byte/anti-ReDoS upload checks, *Zero-Slop-Squatting* native-first dependencies, **Modern Auth & Session (NIST 800-63B — MFA TOTP / Passkeys WebAuthn, Refresh Token Rotation)**, and **Post-Login Containment (OWASP API4 — Rate Limit & Concurrency Limit keyed by `userId`/tenant, DB `statement_timeout`, Step-Up AAL2)**. For deep OWASP/LLM/API4 auditing and STRIDE Threat Modeling, pair optionally with **[`repo-security`](https://github.com/Leo-Cavalli/repo-security)**.
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "name": "repo-architect-skill",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Clean Architecture, Deep Modules (Ousterhout), SOLID Encapsulation, Type-Driven Guardrails, Project Fitness Functions (.arch-fitness.json), Env Contract Audit & Dual-Axis Audit Guardian Skill for AI Agents.",
   "license": "MIT",
   "bin": {

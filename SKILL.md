@@ -91,13 +91,16 @@ Quando o projeto declarar suporte multi-idioma (definido no kickoff ou `GEMINI.m
 5. **Zero Tags `@arch` por String:** marque apenas o módulo central de i18n (`@arch:role utility`, `@arch:tier 3`) e deixe a validação de cobertura para as *Fitness Functions* determinísticas (0 tokens extras de LLM).
 
 ### Perfil Opcional `security` (*Security by Design* durante a Construção)
-Em aplicações com autenticação, dados financeiros, uploads ou IA, aplique 6 guardrails leves já na escrita de código (0 bloat de contexto):
+Em aplicações com autenticação, dados financeiros, uploads ou IA, aplique 8 guardrails leves já na escrita de código (0 bloat de contexto):
+- **Alinhamento Pré-Código (condicional):** antes de modelar login ou APIs privadas, **se** a estratégia de identidade e limites ainda não estiver definida na conversa ou nos docs do projeto (`CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, `doc/architecture/`), pergunte ao usuário: (1) nível de autenticação (*Senha + 2FA TOTP*, *Passkeys/WebAuthn* ou ambos) e (2) contenção pós-login (*Rate Limit por `userId`*, cotas de escrita/IA e *Step-Up Auth AAL2*).
 1. **Validação com Teto:** todo input externo (API, upload, texto livre) validado com Zod + `.max(...)` explícito;
 2. **Auth Autoritativa no Servidor:** toda rota privada (`/api/*`) chama helper de autenticação server-side (nunca confiar apenas em middleware);
 3. **Zero Sinks Perigosos:** proibir `eval()`, `new Function()`, `sql.raw()`, `.innerHTML =` e `dangerouslySetInnerHTML` não auditado;
 4. **Webhooks Criptográficos:** validar assinatura HMAC-SHA256 com `crypto.timingSafeEqual` + janela anti-replay;
 5. **Uploads & Parsers Seguros:** conferir *magic bytes*, limitar descompressão (anti-ZIP-bomb) e evitar `new RegExp(...)` com input não sanitizado (anti-ReDoS);
-6. ***Zero-Slop-Squatting*:** preferir APIs nativas (`node:crypto`, `node:zlib`, Web APIs) antes de instalar pacotes externos.
+6. ***Zero-Slop-Squatting*:** preferir APIs nativas (`node:crypto`, `node:zlib`, Web APIs) antes de instalar pacotes externos;
+7. **Identidade & Sessão Moderna (NIST 800-63B):** delegar auth a provedor/biblioteca auditada com suporte a MFA (TOTP ou Passkeys/WebAuthn vinculadas ao domínio), *Refresh Token Rotation* com detecção de reuso e cookies `HttpOnly; Secure; SameSite`;
+8. **Contenção Pós-Login (OWASP API4):** aplicar Rate Limit e limite de concorrência chaveados por **`userId` / tenant** (nunca apenas por IP), cotas/tetos em lotes/uploads/IA, `statement_timeout` no banco e *Step-Up Auth* (`AAL2`) em ações sensíveis ou destrutivas.
 *(Para auditoria profunda, Threat Model STRIDE e geração de `security-manifest.json`, invoque `repo-security` se estiver instalada.)*
 
 ---

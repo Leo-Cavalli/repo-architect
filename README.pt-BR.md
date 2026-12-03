@@ -1,9 +1,9 @@
-# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Auditoria de Eixo Duplo (`repo-architect` v1.5.0)
+# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Auditoria de Eixo Duplo (`repo-architect` v1.5.1)
 
 > [🇺🇸 Read in English](./README.md) | 🇧🇷 **Português (BR)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version: 1.5.0](https://img.shields.io/badge/Version-1.5.0-cyan.svg)](./package.json)
+[![Version: 1.5.1](https://img.shields.io/badge/Version-1.5.1-cyan.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
 [![Ecossistema 5 Skills](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor_%2B_security-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
 
@@ -59,14 +59,16 @@ Ativado apenas quando o projeto declara suporte multi-idioma:
 - Erros de domínio (Tier 3) retornados como códigos estáveis (`ERR_*`), nunca frases hardcoded;
 - Regra `.arch-fitness.json` bloqueando `'pt-BR'` hardcoded na UI sem inflar tags `@arch` no `repo-builder`.
 
-### Perfil Opcional `security` (*Security by Design* durante a Construção — `v1.4.0`)
-6 guardrails curtos e ultra-leves aplicados já na escrita de código:
+### Perfil Opcional `security` (*Security by Design* durante a Construção — `v1.5.1`)
+8 guardrails curtos e ultra-leves + alinhamento condicional pré-código 100% autônomo (compatível com `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`):
 - Todo input externo validado com Zod + `.max()`;
 - Toda rota privada `/api/*` exige autenticação autoritativa no servidor (nunca confiar apenas em middleware);
 - Zero sinks perigosos (`eval`, `new Function`, `sql.raw`, `dangerouslySetInnerHTML` não auditado);
 - Webhooks externos com HMAC-SHA256 + `crypto.timingSafeEqual` + janela anti-replay;
 - Uploads com *magic bytes*, anti-ZIP-bomb e anti-ReDoS;
-- ***Zero-Slop-Squatting***: preferir APIs nativas antes de adicionar pacotes externos. Para auditoria profunda e STRIDE, combine opcionalmente com **[`repo-security`](https://github.com/Leo-Cavalli/repo-security)**.
+- ***Zero-Slop-Squatting***: preferir APIs nativas antes de adicionar pacotes externos;
+- **Identidade & Sessão Moderna (NIST 800-63B):** MFA (TOTP ou Passkeys/WebAuthn vinculadas ao domínio), *Refresh Token Rotation* com detecção de reuso e cookies `HttpOnly; Secure; SameSite`;
+- **Contenção Pós-Login (OWASP API4):** Rate Limit e limite de concorrência por **`userId`/tenant** (nunca apenas IP), cotas/tetos em lotes/IA, `statement_timeout` no banco e *Step-Up Auth* (`AAL2`). Para auditoria profunda e STRIDE, combine opcionalmente com **[`repo-security`](https://github.com/Leo-Cavalli/repo-security)**.
 
 ---
 

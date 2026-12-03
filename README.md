@@ -1,9 +1,9 @@
-# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Dual-Axis Guardian (`repo-architect` v1.4.0)
+# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Dual-Axis Guardian (`repo-architect` v1.5.0)
 
 > 🇺🇸 **English** | [🇧🇷 Leia em Português](./README.pt-BR.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version: 1.4.0](https://img.shields.io/badge/Version-1.4.0-cyan.svg)](./package.json)
+[![Version: 1.5.0](https://img.shields.io/badge/Version-1.5.0-cyan.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
 [![5-Skill Ecosystem](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor_%2B_security-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
 
@@ -109,15 +109,22 @@ git clone https://github.com/Leo-Cavalli/repo-architect.git ~/.gemini/skills/rep
 
 ---
 
-## 💻 Running the CLI Validator
+## 💻 Running the CLI Validator (`v1.5.0`)
 
 ```bash
-# Human-readable Dual-Axis audit
+# Token-optimized Dual-Axis audit (hides INFO noise by default; pass --verbose for all INFO)
 node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /path/to/your/repo
 
-# Machine-readable JSON output (CI / repo-refactor integration)
+# Fast pre-commit diff mode + opt-in AI Slop Detector + CI exit gate
+node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /path/to/your/repo --changed --slop --fail-on error
+
+# Machine-readable compact JSON output (CI / repo-refactor integration)
 node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /path/to/your/repo --json
 ```
+
+- **Opt-in AI Slop Detector (`--slop` or `"slopCheck": true` in `.arch-fitness.json`):** flags empty `catch {}`, `any` / `@ts-ignore` escape hatches, and forgotten `console.log()` in production code with **0 LLM tokens**.
+- **Justified Suppression (`ignoredFindings` in `.arch-fitness.json`):** silence audited exceptions with a mandatory `reason`.
+- **Opt-in Fresh-Eyes Diff Review (`references/fresh-eyes-review.md`):** progressive-disclosure protocol (never auto-invoked) for an independent read-only subagent review of large diffs when explicitly requested by the developer.
 
 ---
 

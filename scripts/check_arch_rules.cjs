@@ -20,12 +20,98 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const IGNORE_DIRS = new Set([
   'node_modules', '.git', '.next', 'dist', 'build', 'out', 'coverage',
-  '.arch-visualizer', '.venv', 'venv', '__pycache__', 'target', 'bin', 'obj',
+  '.arch-visualizer', '.arch-security', '.venv', 'venv', '__pycache__', 'target', 'bin', 'obj',
   '.idea', '.vscode', '.gradle', '.agents', '.gemini', 'skills'
 ]);
+
+function getGitChangedFiles(absRoot) {
+  try {
+    const out = execFileSync('git', ['status', '--porcelain'], {
+      cwd: absRoot,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    });
+    const changed = new Set();
+    for (const line of out.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      let filePart = line.slice(3).trim();
+      if (filePart.includes(' -> ')) filePart = filePart.split(' -> ').pop().trim();
+      filePart = filePart.replace(/^"|"$/g, '').replace(/\\/g, '/');
+      if (filePart) changed.add(filePart);
+    }
+    return changed;
+  } catch {
+    return null;
+  }
+}
+
+function loadFitnessConfig(absRoot, structural) {
+  const configPath = path.join(absRoot, '.arch-fitness.json');
+  if (!fs.existsSync(configPath)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  } catch (err) {
+    structural.push({
+      axis: 'structural',
+      pillar: 'Fitness Function (.arch-fitness.json)',
+      severity: 'ERROR',
+      file: '.arch-fitness.json',
+      line: 1,
+      message: `JSON inválido em .arch-fitness.json: ${err.message}`
+    });
+    return null;
+  }
+}
+
+function runAiSlopChecks(files, structural) {
+  const rules = [
+    { id: 'slop-empty-catch', re: /\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}/g, msg: 'Bloco catch {} vazio engolindo erro silenciosamente (AI Slop).' },
+    { id: 'slop-ts-escape', re: /(:\s*any\b|\bas\s+any\b|@ts-ignore\b|@ts-nocheck\b)/g, msg: 'Escape de tipagem TypeScript (`any` / `@ts-ignore`) detectado (AI Slop).' },
+    { id: 'slop-console-log', re: /\bconsole\.log\s*\(/g, msg: '`console.log(...)` esquecido em código de produção (AI Slop).' }
+  ];
+  for (const file of files) {
+    if (!['.ts', '.tsx', '.js', '.jsx'].includes(file.ext)) continue;
+    if (/(__tests__|\.test\.|\.spec\.|\.config\.|^scripts\/)/.test(file.rel)) continue;
+    let content = '';
+    try { content = fs.readFileSync(file.full, 'utf8'); } catch { continue; }
+    for (const rule of rules) {
+      rule.re.lastIndex = 0;
+      let m;
+      while ((m = rule.re.exec(content)) !== null) {
+        structural.push({
+          axis: 'structural',
+          ruleId: rule.id,
+          pillar: `AI Slop Detector (${rule.id})`,
+          severity: 'WARNING',
+          file: file.rel,
+          line: getLine(content, m.index),
+          message: rule.msg
+        });
+      }
+    }
+  }
+}
+
+function filterIgnoredFindings(items, ignoredList) {
+  if (!Array.isArray(ignoredList) || ignoredList.length === 0) return { kept: items, suppressed: 0 };
+  let suppressed = 0;
+  const kept = items.filter((item) => {
+    const matched = ignoredList.some((ig) => {
+      if (!ig || !ig.reason) return false;
+      const fileOk = !ig.file || String(ig.file).replace(/\\/g, '/') === item.file;
+      const ruleOk = !ig.ruleId || item.ruleId === ig.ruleId || (item.pillar || '').includes(ig.ruleId);
+      const msgOk = !ig.messageContains || (item.message || '').includes(ig.messageContains);
+      return fileOk && ruleOk && msgOk;
+    });
+    if (matched) suppressed++;
+    return !matched;
+  });
+  return { kept, suppressed };
+}
 
 const EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.java', '.cs', '.py', '.prisma', '.sql']);
 
@@ -106,26 +192,9 @@ function globToRegex(glob) {
   return new RegExp(`^${escaped}$`);
 }
 
-function runProjectFitnessRules(absRoot, files, structural) {
-  const configPath = path.join(absRoot, '.arch-fitness.json');
-  if (!fs.existsSync(configPath)) return 0;
-
-  let config;
-  try {
-    config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-  } catch (err) {
-    structural.push({
-      axis: 'structural',
-      pillar: 'Fitness Function (.arch-fitness.json)',
-      severity: 'ERROR',
-      file: '.arch-fitness.json',
-      line: 1,
-      message: `JSON inválido em .arch-fitness.json: ${err.message}`
-    });
-    return 0;
-  }
-
-  const rules = Array.isArray(config && config.rules) ? config.rules : [];
+function runProjectFitnessRules(config, files, structural) {
+  if (!config) return 0;
+  const rules = Array.isArray(config.rules) ? config.rules : [];
   for (const rule of rules) {
     if (!rule || !rule.id) continue;
     const severity = ['ERROR', 'WARNING', 'INFO'].includes(String(rule.severity || '').toUpperCase())
@@ -192,12 +261,15 @@ function runProjectFitnessRules(absRoot, files, structural) {
   return rules.length;
 }
 
-function auditRepository(repoRoot) {
+function auditRepository(repoRoot, options = {}) {
   const absRoot = path.resolve(repoRoot);
-  const files = walk(absRoot);
+  const allFiles = walk(absRoot);
+  const changedSet = options.changedOnly ? getGitChangedFiles(absRoot) : null;
+  const files = changedSet ? allFiles.filter((f) => changedSet.has(f.rel)) : allFiles;
   const structural = []; // AXIS 1
   const semantic = [];   // AXIS 2
   const declaredComponents = new Map();
+  const fitnessConfig = loadFitnessConfig(absRoot, structural);
 
   for (const file of files) {
     let content = '';
@@ -440,28 +512,30 @@ function auditRepository(repoRoot) {
     }
   }
 
-  // Count JSX usage across all files for Pillar 1
-  for (const file of files) {
-    if (!['.tsx', '.jsx'].includes(file.ext)) continue;
-    let content = '';
-    try { content = fs.readFileSync(file.full, 'utf8'); } catch (e) { continue; }
-    for (const [compName, info] of declaredComponents.entries()) {
-      const usageRegex = new RegExp(`<${compName}\\b`, 'g');
-      const matches = content.match(usageRegex);
-      if (matches) info.usedCount += matches.length;
+  // Count JSX usage across all files for Pillar 1 (skipped in --changed mode to avoid false positives)
+  if (!changedSet) {
+    for (const file of allFiles) {
+      if (!['.tsx', '.jsx'].includes(file.ext)) continue;
+      let content = '';
+      try { content = fs.readFileSync(file.full, 'utf8'); } catch (e) { continue; }
+      for (const [compName, info] of declaredComponents.entries()) {
+        const usageRegex = new RegExp(`<${compName}\\b`, 'g');
+        const matches = content.match(usageRegex);
+        if (matches) info.usedCount += matches.length;
+      }
     }
-  }
 
-  for (const [compName, info] of declaredComponents.entries()) {
-    if (info.usedCount === 0) {
-      structural.push({
-        axis: 'structural',
-        pillar: 'Pilar 1 (Check-Before-Create / Reuso UI)',
-        severity: 'INFO',
-        file: info.file,
-        line: info.line,
-        message: `O componente UI '<${compName} />' não está sendo reutilizado em nenhuma tela.`
-      });
+    for (const [compName, info] of declaredComponents.entries()) {
+      if (info.usedCount === 0) {
+        structural.push({
+          axis: 'structural',
+          pillar: 'Pilar 1 (Check-Before-Create / Reuso UI)',
+          severity: 'INFO',
+          file: info.file,
+          line: info.line,
+          message: `O componente UI '<${compName} />' não está sendo reutilizado em nenhuma tela.`
+        });
+      }
     }
   }
 
@@ -526,60 +600,106 @@ function auditRepository(repoRoot) {
     }
   }
 
-  // PROJECT FITNESS FUNCTIONS (.arch-fitness.json)
-  const fitnessRuleCount = runProjectFitnessRules(absRoot, files, structural);
+  // PROJECT FITNESS FUNCTIONS (.arch-fitness.json) & OPT-IN AI SLOP DETECTOR
+  const fitnessRuleCount = runProjectFitnessRules(fitnessConfig, files, structural);
+  const slopEnabled = Boolean(options.slop || (fitnessConfig && fitnessConfig.slopCheck === true));
+  if (slopEnabled) {
+    runAiSlopChecks(files, structural);
+  }
+
+  const ignoredList = fitnessConfig && fitnessConfig.ignoredFindings;
+  const fStruct = filterIgnoredFindings(structural, ignoredList);
+  const fSem = filterIgnoredFindings(semantic, ignoredList);
 
   return {
     absRoot,
     totalFiles: files.length,
+    changedOnly: Boolean(changedSet),
+    slopEnabled,
     fitnessRuleCount,
+    suppressedCount: fStruct.suppressed + fSem.suppressed,
     axes: {
-      structural,
-      semantic
+      structural: fStruct.kept,
+      semantic: fSem.kept
     },
-    violations: [...structural, ...semantic]
+    violations: [...fStruct.kept, ...fSem.kept]
   };
 }
 
-function printAxis(title, items) {
+function printAxis(title, items, verbose) {
   const errs = items.filter(i => i.severity === 'ERROR').length;
   const warns = items.filter(i => i.severity === 'WARNING').length;
   const infos = items.filter(i => i.severity === 'INFO').length;
+  const visible = verbose ? items : items.filter(i => i.severity !== 'INFO');
   console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
   console.log(`${title}`);
-  console.log(`Placar Isolado: ${errs} erro(s) | ${warns} aviso(s) | ${infos} info(s)`);
+  console.log(`Placar Isolado: ${errs} erro(s) | ${warns} aviso(s) | ${infos} info(s)${!verbose && infos > 0 ? ' (INFO ocultos — use --verbose)' : ''}`);
   console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
-  if (items.length === 0) {
-    console.log(`  ✅ Nenhum apontamento neste eixo.\n`);
+  if (visible.length === 0) {
+    console.log(`  ✅ Nenhum erro ou aviso neste eixo.\n`);
     return;
   }
-  for (const v of items) {
+  for (const v of visible) {
     const icon = v.severity === 'ERROR' ? '❌' : v.severity === 'WARNING' ? '⚠️' : 'ℹ️';
     console.log(`  ${icon} [${v.severity}] ${v.pillar}`);
     console.log(`     📍 ${v.file}:${v.line} -> ${v.message}\n`);
   }
 }
 
+function parseCliArgs(argv) {
+  const opts = { target: process.cwd(), json: false, changedOnly: false, slop: false, verbose: false, failOn: null };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--json') opts.json = true;
+    else if (a === '--changed') opts.changedOnly = true;
+    else if (a === '--slop') opts.slop = true;
+    else if (a === '--verbose') opts.verbose = true;
+    else if (a === '--fail-on' && argv[i + 1]) opts.failOn = String(argv[++i]).toLowerCase();
+    else if (!a.startsWith('--')) opts.target = a;
+  }
+  return opts;
+}
+
 function main() {
-  const args = process.argv.slice(2);
-  const asJson = args.includes('--json');
-  const target = args.find(a => !a.startsWith('--')) || process.cwd();
-  const result = auditRepository(target);
+  const opts = parseCliArgs(process.argv.slice(2));
+  const result = auditRepository(opts.target, { changedOnly: opts.changedOnly, slop: opts.slop });
+  const allViolations = result.violations;
+  const errCount = allViolations.filter(v => v.severity === 'ERROR').length;
+  const warnCount = allViolations.filter(v => v.severity === 'WARNING').length;
 
-  if (asJson) {
-    console.log(JSON.stringify(result, null, 2));
-    return;
+  if (opts.json) {
+    const out = opts.verbose
+      ? result
+      : {
+          ...result,
+          hiddenInfoCount: allViolations.filter(v => v.severity === 'INFO').length,
+          axes: {
+            structural: result.axes.structural.filter(v => v.severity !== 'INFO'),
+            semantic: result.axes.semantic.filter(v => v.severity !== 'INFO')
+          },
+          violations: allViolations.filter(v => v.severity !== 'INFO')
+        };
+    console.log(JSON.stringify(out, null, 2));
+  } else {
+    console.log(`\n🏛️  [repo-architect v1.5.0] Auditoria de Eixo Duplo (Dual-Axis)`);
+    console.log(`📂 Repositório: ${result.absRoot} (${result.totalFiles} arquivo(s)${result.changedOnly ? ' — modo --changed' : ''})`);
+    if (result.fitnessRuleCount > 0) {
+      console.log(`🛡️  Fitness Functions: ${result.fitnessRuleCount} regra(s) ativa(s) de .arch-fitness.json`);
+    }
+    if (result.slopEnabled) {
+      console.log(`🧹 AI Slop Detector: ATIVO (--slop)`);
+    }
+    if (result.suppressedCount > 0) {
+      console.log(`🔇 Supressões justificadas aplicadas: ${result.suppressedCount}`);
+    }
+    console.log('');
+
+    printAxis('🏛️  EIXO 1 — SAÚDE ESTRUTURAL (Clean Architecture, Deep Modules & SOLID)', result.axes.structural, opts.verbose);
+    printAxis('🏷️  EIXO 2 — ADERÊNCIA SEMÂNTICA (@arch vs. Código Real)', result.axes.semantic, opts.verbose);
   }
 
-  console.log(`\n🏛️  [repo-architect v1.3.1] Auditoria de Eixo Duplo (Dual-Axis)`);
-  console.log(`📂 Repositório: ${result.absRoot} (${result.totalFiles} arquivos)`);
-  if (result.fitnessRuleCount > 0) {
-    console.log(`🛡️  Fitness Functions: ${result.fitnessRuleCount} regra(s) ativa(s) de .arch-fitness.json`);
-  }
-  console.log('');
-
-  printAxis('🏛️  EIXO 1 — SAÚDE ESTRUTURAL (Clean Architecture, Deep Modules & SOLID)', result.axes.structural);
-  printAxis('🏷️  EIXO 2 — ADERÊNCIA SEMÂNTICA (@arch vs. Código Real)', result.axes.semantic);
+  if (opts.failOn === 'error' && errCount > 0) process.exit(1);
+  if (opts.failOn === 'warning' && (errCount > 0 || warnCount > 0)) process.exit(1);
 }
 
 if (require.main === module) {

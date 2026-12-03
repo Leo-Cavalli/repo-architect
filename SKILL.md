@@ -47,7 +47,10 @@ Após criar ou refatorar arquivos, valide **separadamente** o **Eixo 1 (Saúde E
 
 ```bash
 # Substitua pelo diretório onde a skill está instalada (~/.gemini/skills/ ou ~/.agents/skills/)
+# Por padrão oculta ruído INFO para economizar tokens; use --verbose para listar INFO:
 node "<diretorio-da-skill>/repo-architect/scripts/check_arch_rules.cjs" /caminho/do/repositorio
+# Modo cirúrgico pré-commit (só arquivos alterados no git + detector opt-in de AI Slop + CI gate):
+node "<diretorio-da-skill>/repo-architect/scripts/check_arch_rules.cjs" /caminho/do/repositorio --changed --slop --fail-on error
 # Saída estruturada em JSON (para CI ou consumo por repo-refactor):
 node "<diretorio-da-skill>/repo-architect/scripts/check_arch_rules.cjs" /caminho/do/repositorio --json
 ```
@@ -102,5 +105,6 @@ Em aplicações com autenticação, dados financeiros, uploads ou IA, aplique 6 
 ## 3. Referência Profunda (Carregamento Sob Demanda)
 
 - Para consultar a justificativa completa dos 5 Pilares, Deep Modules e critérios de ADR, leia [`references/clean-architecture-pillars.md`](./references/clean-architecture-pillars.md) apenas quando precisar planejar ou refatorar uma arquitetura complexa.
+- **Fresh-Eyes Diff Review (100% Opt-In — Alto Custo de Tokens):** somente quando o usuário pedir explicitamente uma revisão independente do `git diff` antes de PR/release, carregue [`references/fresh-eyes-review.md`](./references/fresh-eyes-review.md) (nunca execute automaticamente).
 - Prefira entregas incrementais em **fatias verticais verificáveis (*Tracer Bullets*)** acompanhadas de testes comportamentais automatizados nas fronteiras públicas.
 - Caso a skill **`repo-builder`** esteja instalada, anote os elementos criados com as tags `@arch:*` (`@arch:status pending` ou `modified`).

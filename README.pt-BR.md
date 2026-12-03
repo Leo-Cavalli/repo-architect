@@ -1,9 +1,9 @@
-# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Auditoria de Eixo Duplo (`repo-architect` v1.4.0)
+# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Auditoria de Eixo Duplo (`repo-architect` v1.5.0)
 
 > [🇺🇸 Read in English](./README.md) | 🇧🇷 **Português (BR)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version: 1.4.0](https://img.shields.io/badge/Version-1.4.0-cyan.svg)](./package.json)
+[![Version: 1.5.0](https://img.shields.io/badge/Version-1.5.0-cyan.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
 [![Ecossistema 5 Skills](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor_%2B_security-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
 
@@ -32,17 +32,24 @@ O `repo-architect` é uma **Skill Open Source sem dependências externas** para 
 
 ---
 
-## ⚖️ Validador CLI de Eixo Duplo, `--json` & Perfis Opcionais (`v1.4.0`)
+## ⚖️ Validador CLI de Eixo Duplo, Economia de Tokens & Perfis Opcionais (`v1.5.0`)
 
-O `check_arch_rules.cjs` separa **Eixo 1 (Saúde Estrutural + `.arch-fitness.json`)** e **Eixo 2 (Aderência Semântica `@arch`)**, agora com saída **`--json`** para CI e `repo-refactor`:
+O `check_arch_rules.cjs` separa **Eixo 1 (Saúde Estrutural + `.arch-fitness.json`)** e **Eixo 2 (Aderência Semântica `@arch`)**, agora ocultando `INFO` por padrão (reduzindo em >95% os tokens no `stdout`) e com flags opcionais de pré-commit/CI:
 
 ```bash
-# Auditoria legível no terminal
+# Auditoria enxuta (oculta INFO por padrão; passe --verbose para listar tudo)
 node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /caminho/do/seu/projeto
 
-# Saída JSON estruturada (para CI ou repo-refactor)
+# Modo pré-commit (--changed) + Detector opt-in de AI Slop (--slop) + CI gate (--fail-on)
+node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /caminho/do/seu/projeto --changed --slop --fail-on error
+
+# Saída JSON compacta (para CI ou repo-refactor)
 node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /caminho/do/seu/projeto --json
 ```
+
+- **Detector opt-in de AI Slop (`--slop` ou `"slopCheck": true`):** flagra `catch {}` vazios, `as any` / `@ts-ignore` e `console.log()` em produção com **0 tokens de LLM**.
+- **Supressão Justificada (`ignoredFindings`):** silencie exceções auditadas no `.arch-fitness.json` exigindo `reason`.
+- **Fresh-Eyes Diff Review (`references/fresh-eyes-review.md`):** protocolo 100% opt-in (nunca disparado sozinho) para revisão independente do `git diff` via subagente quando o usuário solicitar.
 
 ### Perfil Opcional `i18n` (Multi-Idioma)
 Ativado apenas quando o projeto declara suporte multi-idioma:

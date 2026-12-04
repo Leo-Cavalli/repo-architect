@@ -1,9 +1,9 @@
-# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Auditoria de Eixo Duplo (`repo-architect` v1.5.1)
+# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Auditoria de Eixo Duplo (`repo-architect` v1.5.2)
 
 > [🇺🇸 Read in English](./README.md) | 🇧🇷 **Português (BR)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version: 1.5.1](https://img.shields.io/badge/Version-1.5.1-cyan.svg)](./package.json)
+[![Version: 1.5.2](https://img.shields.io/badge/Version-1.5.2-cyan.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
 [![Ecossistema 5 Skills](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor_%2B_security-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
 

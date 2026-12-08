@@ -17,6 +17,7 @@ Esta skill aplica governança estrutural preventiva enquanto o Agente de IA proj
 - **Fonte Única da Verdade (SSOT) no Domínio:** Nunca recalcule agregações críticas de negócio (saldos consolidados, conversões de moeda, regras fiscais ou de faturamento) inline em Telas (`Tier 1`). Centralize em uma função/serviço único de domínio (`Tier 3`) para que todas as telas herdem a mesma regra automaticamente.
 - **Amarras de Tipo (*Make Illegal States Unrepresentable*):** Nunca use valores *default* silenciosos em parâmetros críticos de domínio (ex.: `currency = 'BRL'`, `timezone = 'UTC'`, `tenantId = 'default'`). Torne parâmetros transversais **obrigatórios** para que o compilador aponte todas as telas impactadas quando uma regra mudar.
 - **Fonte Única de Variáveis de Ambiente (`Env`):** Centralize leituras de `process.env.*` em um módulo único validado (ex.: `src/lib/env.ts`) em vez de espalhar a mesma variável em múltiplos arquivos.
+- **Orçamento de I/O por Requisição & Log Vivo:** Em páginas SSR ou rotas que compõem múltiplos serviços (`Promise.all`), nunca consulte a mesma tabela/entidade (`accounts`, `categories`, `users`) múltiplas vezes na mesma requisição — deduplique *in-flight* no repositório/container. Se houver servidor dev com log em arquivo (ex.: `.next-dev.log`), confira as últimas 20 linhas antes de encerrar a entrega para detectar erros de HMR/runtime ou latências > 2s.
 
 ### Pilar 2: Lei da Direção de Dependências (Camadas Topológicas C3)
 Todo `import` deve fluir estritamente de cima para baixo entre as 5 camadas:
@@ -36,8 +37,9 @@ Todo `import` deve fluir estritamente de cima para baixo entre as 5 camadas:
 - **Contrato `.env.example`:** Toda variável `process.env.*` lida pelo código deve estar declarada em `.env.example` (auditado automaticamente pelo CLI).
 - **Filtro Triplo de ADR (`doc/architecture/09_architecture_decisions.md`):** Só registre um ADR (Architecture Decision Record) no Capítulo 09 do arc42 se a decisão for simultaneamente: **(1) difícil de reverter**, **(2) surpreendente sem contexto** e **(3) envolver trade-offs reais**.
 
-### Pilar 5: Integridade Relacional Explícita no Banco (DER)
+### Pilar 5: Integridade Relacional Explícita no Banco (DER) & Unicidade Concorrente
 - Toda coluna de chave estrangeira (`*Id` ou `*_id`) em Prisma, SQL, Drizzle ou TypeORM deve declarar explicitamente sua relação (`@relation`, `FOREIGN KEY ... REFERENCES` ou `.references()`), evitando tabelas órfãs no Diagrama DER.
+- **Unicidade Física Concorrente:** toda chave lógica/canônica usada em `seed` inicial ou `upsert` (`system_key`, `slug`, `external_id`, competência `year+month`) **DEVE** possuir `UNIQUE INDEX` correspondente na migration SQL (nunca confie apenas em `if (existing.length === 0)` em memória, que falha sob requisições paralelas).
 
 ---
 

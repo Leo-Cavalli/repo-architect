@@ -681,7 +681,7 @@ function main() {
         };
     console.log(JSON.stringify(out, null, 2));
   } else {
-    console.log(`\n🏛️  [repo-architect v1.5.2] Auditoria de Eixo Duplo (Dual-Axis)`);
+    console.log(`\n🏛️  [repo-architect v1.5.3] Auditoria de Eixo Duplo (Dual-Axis)`);
     console.log(`📂 Repositório: ${result.absRoot} (${result.totalFiles} arquivo(s)${result.changedOnly ? ' — modo --changed' : ''})`);
     if (result.fitnessRuleCount > 0) {
       console.log(`🛡️  Fitness Functions: ${result.fitnessRuleCount} regra(s) ativa(s) de .arch-fitness.json`);

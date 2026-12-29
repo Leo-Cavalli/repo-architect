@@ -49,6 +49,41 @@ function getGitChangedFiles(absRoot) {
   }
 }
 
+const PROJECT_MANIFESTS = ['package.json', 'pyproject.toml', 'Cargo.toml', 'go.mod', 'pom.xml'];
+
+function hasProjectManifest(absRoot) {
+  return PROJECT_MANIFESTS.some((name) => fs.existsSync(path.join(absRoot, name)));
+}
+
+function runBootstrapGovernanceChecks(absRoot, files, options, structural) {
+  const shouldCheck = Boolean(options.checkBootstrap || (files.length > 0 && hasProjectManifest(absRoot)));
+  if (!shouldCheck) return;
+
+  if (!fs.existsSync(path.join(absRoot, '.git'))) {
+    structural.push({
+      axis: 'structural',
+      ruleId: 'missing-git-init',
+      pillar: 'Bootstrap Governance (Git)',
+      severity: 'WARNING',
+      file: '.git',
+      line: 1,
+      message: "Repositório sem Git inicializado ('.git' ausente). Execute 'git init' no bootstrap (Fatia 1) para habilitar '--changed' e rastreabilidade."
+    });
+  }
+
+  if (!fs.existsSync(path.join(absRoot, '.arch-fitness.json'))) {
+    structural.push({
+      axis: 'structural',
+      ruleId: 'missing-arch-fitness',
+      pillar: 'Bootstrap Governance (.arch-fitness.json)',
+      severity: 'WARNING',
+      file: '.arch-fitness.json',
+      line: 1,
+      message: "Projeto sem '.arch-fitness.json' na raiz. Declare as Fitness Functions de fronteira do projeto no bootstrap (Fatia 1)."
+    });
+  }
+}
+
 function loadFitnessConfig(absRoot, structural) {
   const configPath = path.join(absRoot, '.arch-fitness.json');
   if (!fs.existsSync(configPath)) return null;
@@ -600,7 +635,8 @@ function auditRepository(repoRoot, options = {}) {
     }
   }
 
-  // PROJECT FITNESS FUNCTIONS (.arch-fitness.json) & OPT-IN AI SLOP DETECTOR
+  // BOOTSTRAP GOVERNANCE (.git + .arch-fitness.json) & PROJECT FITNESS FUNCTIONS
+  runBootstrapGovernanceChecks(absRoot, allFiles, options, structural);
   const fitnessRuleCount = runProjectFitnessRules(fitnessConfig, files, structural);
   const slopEnabled = Boolean(options.slop || (fitnessConfig && fitnessConfig.slopCheck === true));
   if (slopEnabled) {
@@ -647,12 +683,13 @@ function printAxis(title, items, verbose) {
 }
 
 function parseCliArgs(argv) {
-  const opts = { target: process.cwd(), json: false, changedOnly: false, slop: false, verbose: false, failOn: null };
+  const opts = { target: process.cwd(), json: false, changedOnly: false, slop: false, checkBootstrap: false, verbose: false, failOn: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') opts.json = true;
     else if (a === '--changed') opts.changedOnly = true;
     else if (a === '--slop') opts.slop = true;
+    else if (a === '--bootstrap') opts.checkBootstrap = true;
     else if (a === '--verbose') opts.verbose = true;
     else if (a === '--fail-on' && argv[i + 1]) opts.failOn = String(argv[++i]).toLowerCase();
     else if (!a.startsWith('--')) opts.target = a;
@@ -662,7 +699,11 @@ function parseCliArgs(argv) {
 
 function main() {
   const opts = parseCliArgs(process.argv.slice(2));
-  const result = auditRepository(opts.target, { changedOnly: opts.changedOnly, slop: opts.slop });
+  const result = auditRepository(opts.target, {
+    changedOnly: opts.changedOnly,
+    slop: opts.slop,
+    checkBootstrap: opts.checkBootstrap
+  });
   const allViolations = result.violations;
   const errCount = allViolations.filter(v => v.severity === 'ERROR').length;
   const warnCount = allViolations.filter(v => v.severity === 'WARNING').length;
@@ -681,7 +722,7 @@ function main() {
         };
     console.log(JSON.stringify(out, null, 2));
   } else {
-    console.log(`\n🏛️  [repo-architect v1.5.3] Auditoria de Eixo Duplo (Dual-Axis)`);
+    console.log(`\n🏛️  [repo-architect v1.5.4] Auditoria de Eixo Duplo (Dual-Axis)`);
     console.log(`📂 Repositório: ${result.absRoot} (${result.totalFiles} arquivo(s)${result.changedOnly ? ' — modo --changed' : ''})`);
     if (result.fitnessRuleCount > 0) {
       console.log(`🛡️  Fitness Functions: ${result.fitnessRuleCount} regra(s) ativa(s) de .arch-fitness.json`);

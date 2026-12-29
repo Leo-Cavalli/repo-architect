@@ -1,9 +1,9 @@
-# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Dual-Axis Guardian (`repo-architect` v1.5.3)
+# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Dual-Axis Guardian (`repo-architect` v1.5.4)
 
 > 🇺🇸 **English** | [🇧🇷 Leia em Português](./README.pt-BR.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version: 1.5.3](https://img.shields.io/badge/Version-1.5.3-cyan.svg)](./package.json)
+[![Version: 1.5.4](https://img.shields.io/badge/Version-1.5.4-cyan.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
 [![5-Skill Ecosystem](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor_%2B_security-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
 
@@ -109,7 +109,7 @@ git clone https://github.com/Leo-Cavalli/repo-architect.git ~/.gemini/skills/rep
 
 ---
 
-## 💻 Running the CLI Validator (`v1.5.0`)
+## 💻 Running the CLI Validator (`v1.5.4`)
 
 ```bash
 # Token-optimized Dual-Axis audit (hides INFO noise by default; pass --verbose for all INFO)
@@ -118,10 +118,14 @@ node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /path/to/your/
 # Fast pre-commit diff mode + opt-in AI Slop Detector + CI exit gate
 node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /path/to/your/repo --changed --slop --fail-on error
 
+# Audit repository bootstrap governance (.git + .arch-fitness.json) even before code exists
+node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /path/to/your/repo --bootstrap
+
 # Machine-readable compact JSON output (CI / repo-refactor integration)
 node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /path/to/your/repo --json
 ```
 
+- **Mandatory Repository Bootstrap Governance (`v1.5.4`):** automatically warns (`missing-git-init` / `missing-arch-fitness`) on any real project (containing `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, or `pom.xml`, or explicitly via `--bootstrap`) missing `.git` or `.arch-fitness.json`, ensuring AI agents initialize Git and deterministic fitness gates on Slice 1.
 - **Opt-in AI Slop Detector (`--slop` or `"slopCheck": true` in `.arch-fitness.json`):** flags empty `catch {}`, `any` / `@ts-ignore` escape hatches, and forgotten `console.log()` in production code with **0 LLM tokens**.
 - **Justified Suppression (`ignoredFindings` in `.arch-fitness.json`):** silence audited exceptions with a mandatory `reason`.
 - **Opt-in Fresh-Eyes Diff Review (`references/fresh-eyes-review.md`):** progressive-disclosure protocol (never auto-invoked) for an independent read-only subagent review of large diffs when explicitly requested by the developer.

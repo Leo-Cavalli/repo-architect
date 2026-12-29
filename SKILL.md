@@ -53,12 +53,17 @@ Após criar ou refatorar arquivos, valide **separadamente** o **Eixo 1 (Saúde E
 node "<diretorio-da-skill>/repo-architect/scripts/check_arch_rules.cjs" /caminho/do/repositorio
 # Modo cirúrgico pré-commit (só arquivos alterados no git + detector opt-in de AI Slop + CI gate):
 node "<diretorio-da-skill>/repo-architect/scripts/check_arch_rules.cjs" /caminho/do/repositorio --changed --slop --fail-on error
+# Auditar bootstrap mesmo antes do primeiro arquivo de código (--bootstrap):
+node "<diretorio-da-skill>/repo-architect/scripts/check_arch_rules.cjs" /caminho/do/repositorio --bootstrap
 # Saída estruturada em JSON (para CI ou consumo por repo-refactor):
 node "<diretorio-da-skill>/repo-architect/scripts/check_arch_rules.cjs" /caminho/do/repositorio --json
 ```
 
-### Travas Customizadas por Projeto (`.arch-fitness.json` — Opcional)
-Ao iniciar um projeto com regras transversais críticas (ex.: multi-moeda, multi-idioma `i18n`, multi-tenant, fuso horário, segurança), crie um arquivo **`.arch-fitness.json`** na raiz do projeto. O `check_arch_rules.cjs` o lê automaticamente no Eixo 1:
+### Bootstrap Obrigatório de Novo Repositório & Travas por Projeto (`.arch-fitness.json`)
+- **Regra Inegociável de Kickoff / Fatia 1 (Pré-Código & Scaffold):** Sempre que desenhar a arquitetura inicial de um projeto novo (`ARCHITECTURE.md` / árvore de pastas) ou executar o scaffold da **Fatia 1**, inclua **obrigatoriamente**:
+  1. `git init` na raiz do projeto (habilita auditoria cirúrgica `--changed` e rastreabilidade por fatia);
+  2. `.arch-fitness.json` na raiz do projeto declarando desde o Dia 1 as *Fitness Functions* determinísticas de fronteira (ex.: pureza de `src/domain/`, fuso horário/datas locais, multi-moeda, `i18n`, multi-tenant, tokens de tema sem cores hardcoded). Mesmo em projetos mínimos sem regras extras, declare `{"rules": []}` explicitamente.
+- O `check_arch_rules.cjs` audita automaticamente o Eixo 1 e emite `WARNING` (`missing-git-init` / `missing-arch-fitness`) caso um projeto real (com manifesto `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod` ou `pom.xml`) não possua `.git` ou `.arch-fitness.json`:
 
 ```json
 {

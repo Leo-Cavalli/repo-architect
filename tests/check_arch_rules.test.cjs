@@ -77,3 +77,28 @@ test('passes cleanly with 0 structural errors/warnings on compliant layered code
     }
   );
 });
+
+test('warns when a real project (with package.json) misses .git or .arch-fitness.json, and clears once bootstrapped', () => {
+  withTempRepo(
+    (dir) => {
+      fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'sample-app', version: '1.0.0' }));
+      const srcDir = path.join(dir, 'src');
+      fs.mkdirSync(srcDir, { recursive: true });
+      fs.writeFileSync(path.join(srcDir, 'index.ts'), 'export const ok = 1;\n');
+    },
+    (dir) => {
+      const before = auditRepository(dir);
+      const ruleIds = before.axes.structural.map((i) => i.ruleId);
+      assert.ok(ruleIds.includes('missing-git-init'));
+      assert.ok(ruleIds.includes('missing-arch-fitness'));
+
+      fs.mkdirSync(path.join(dir, '.git'));
+      fs.writeFileSync(path.join(dir, '.arch-fitness.json'), JSON.stringify({ rules: [] }));
+
+      const after = auditRepository(dir);
+      const afterIds = after.axes.structural.map((i) => i.ruleId);
+      assert.ok(!afterIds.includes('missing-git-init'));
+      assert.ok(!afterIds.includes('missing-arch-fitness'));
+    }
+  );
+});

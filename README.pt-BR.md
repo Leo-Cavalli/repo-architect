@@ -1,9 +1,9 @@
-# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Auditoria de Eixo Duplo (`repo-architect` v1.5.3)
+# 🏛️ Repo Architect — Clean Architecture, Deep Modules, Fitness Functions & Auditoria de Eixo Duplo (`repo-architect` v1.5.4)
 
 > [🇺🇸 Read in English](./README.md) | 🇧🇷 **Português (BR)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version: 1.5.3](https://img.shields.io/badge/Version-1.5.3-cyan.svg)](./package.json)
+[![Version: 1.5.4](https://img.shields.io/badge/Version-1.5.4-cyan.svg)](./package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-emerald.svg)](#)
 [![Ecossistema 5 Skills](https://img.shields.io/badge/Ecosystem-architect_%2B_builder_%2B_visualizer_%2B_refactor_%2B_security-purple.svg)](https://github.com/Leo-Cavalli/repo-visualizer)
 
@@ -32,7 +32,7 @@ O `repo-architect` é uma **Skill Open Source sem dependências externas** para 
 
 ---
 
-## ⚖️ Validador CLI de Eixo Duplo, Economia de Tokens & Perfis Opcionais (`v1.5.0`)
+## ⚖️ Validador CLI de Eixo Duplo, Economia de Tokens & Perfis Opcionais (`v1.5.4`)
 
 O `check_arch_rules.cjs` separa **Eixo 1 (Saúde Estrutural + `.arch-fitness.json`)** e **Eixo 2 (Aderência Semântica `@arch`)**, agora ocultando `INFO` por padrão (reduzindo em >95% os tokens no `stdout`) e com flags opcionais de pré-commit/CI:
 
@@ -43,10 +43,14 @@ node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /caminho/do/se
 # Modo pré-commit (--changed) + Detector opt-in de AI Slop (--slop) + CI gate (--fail-on)
 node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /caminho/do/seu/projeto --changed --slop --fail-on error
 
+# Auditar governança de bootstrap (.git + .arch-fitness.json) mesmo antes de existir código
+node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /caminho/do/seu/projeto --bootstrap
+
 # Saída JSON compacta (para CI ou repo-refactor)
 node ~/.agents/skills/repo-architect/scripts/check_arch_rules.cjs /caminho/do/seu/projeto --json
 ```
 
+- **Governança Obrigatória de Bootstrap (`v1.5.4`):** emite aviso automático (`missing-git-init` / `missing-arch-fitness`) em qualquer projeto real (com `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod` ou `pom.xml`, ou via `--bootstrap`) sem `.git` ou `.arch-fitness.json`, garantindo que agentes de IA inicializem Git e travas determinísticas já na Fatia 1.
 - **Detector opt-in de AI Slop (`--slop` ou `"slopCheck": true`):** flagra `catch {}` vazios, `as any` / `@ts-ignore` e `console.log()` em produção com **0 tokens de LLM**.
 - **Supressão Justificada (`ignoredFindings`):** silencie exceções auditadas no `.arch-fitness.json` exigindo `reason`.
 - **Fresh-Eyes Diff Review (`references/fresh-eyes-review.md`):** protocolo 100% opt-in (nunca disparado sozinho) para revisão independente do `git diff` via subagente quando o usuário solicitar.
